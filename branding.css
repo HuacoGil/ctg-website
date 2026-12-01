@@ -1,0 +1,2 @@
+.server-logo{display:block;width:100px;height:auto;max-height:58px;object-fit:contain;filter:drop-shadow(0 2px 5px #0008)}.brand-copy{display:flex;flex-direction:column;gap:4px}.brand-copy b{font:700 15px var(--serif);letter-spacing:.18em}.brand-copy small{font-size:7px}.footer-brand .server-logo{width:78px;max-height:44px}
+@media(max-width:650px){.server-logo{width:76px;max-height:44px}.brand-copy b{font-size:12px}.brand-copy small{font-size:6px}.footer-brand .server-logo{width:72px}}
