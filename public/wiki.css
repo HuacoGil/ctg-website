@@ -71,3 +71,5 @@
 .class-card li b, .class-card p b { color: #34363c; }
 @media (max-width: 760px) { .wiki-header { flex-wrap: wrap; padding-inline: 5%; } .wiki-header nav { order: 3; width: 100%; justify-content: center; gap: 18px; padding: 7px 0; } .wiki-hero { padding: 52px 7% 42px; } .wiki-layout { grid-template-columns: 1fr; gap: 17px; margin-top: 20px; } .wiki-sidebar { position: static; } .wiki-sidebar nav { grid-template-columns: repeat(2, minmax(0,1fr)); } .wiki-sidebar-note { display: none; } }
 @media (max-width: 520px) { .wiki-home { padding: 8px 10px; font-size: 10px; } .wiki-header nav { gap: 14px; } .wiki-header nav a { font-size: 10px; } .wiki-cards, .wiki-facts, .class-catalog { grid-template-columns: 1fr; } .wiki-cards>div { min-height: 0; } .wiki-section { padding: 23px 19px; } .wiki-facts.compact>div { grid-template-columns: 1fr; gap: 4px; } .wiki-footer { flex-direction: column; } }
+
+.wiki-admin-link{display:block;margin:12px 0 0;padding:10px;border:1px solid #f0b17f;border-radius:9px;background:#fff4eb;color:#a34814;font-size:11px;font-weight:900;text-decoration:none}.wiki-admin-link[hidden]{display:none}
