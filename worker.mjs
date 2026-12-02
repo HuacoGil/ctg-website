@@ -8,7 +8,9 @@ const providers = {
   },
 };
 const avatarMaxLength = 210_000;
+const newsImageMaxLength = 360_000;
 const avatarPattern = /^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+const newsImagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
 
 function toBase64Url(bytes) {
   let binary = '';
@@ -184,30 +186,97 @@ function forumName(user) {
 
 async function handleApi(request, env, url) {
   if (url.pathname === '/api/news' && request.method === 'GET') {
-    const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, body, author_name AS authorName, published_at AS publishedAt
-      FROM news_posts ORDER BY published_at DESC LIMIT 30`).all();
+    const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName, published_at AS publishedAt
+      FROM news_posts WHERE status = 'published' ORDER BY published_at DESC LIMIT 3`).all();
     return json({ news: results });
   }
-  if (url.pathname === '/api/admin/news' && request.method === 'POST') {
+  if (url.pathname === '/api/admin/news' && (request.method === 'GET' || request.method === 'POST')) {
+    if (request.method === 'GET') {
+      const user = await currentUser(request, env);
+      if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+      if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
+      const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, author_name AS authorName, published_at AS publishedAt,
+        updated_at AS updatedAt, status FROM news_posts ORDER BY published_at DESC LIMIT 100`).all();
+      return json({ news: results });
+    }
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
     if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden publicar noticias.' }, 403);
-    const payload = await readJson(request, 7_000);
+    const payload = await readJson(request, 380_000);
     if (payload.error) return json({ error: payload.error }, 400);
     const title = String(payload.title || '').trim();
     const category = String(payload.category || '').trim();
     const excerpt = String(payload.excerpt || '').trim();
     const body = String(payload.body || '').trim();
+    const imageData = payload.imageData;
     if (title.length < 5 || title.length > 100) return json({ error: 'El título debe tener entre 5 y 100 caracteres.' }, 400);
     if (!newsCategories.has(category)) return json({ error: 'Elige una categoría válida.' }, 400);
     if (excerpt.length < 10 || excerpt.length > 240) return json({ error: 'El resumen debe tener entre 10 y 240 caracteres.' }, 400);
     if (body.length < 20 || body.length > 5_000) return json({ error: 'La noticia debe tener entre 20 y 5.000 caracteres.' }, 400);
+    if (typeof imageData !== 'string' || imageData.length > newsImageMaxLength || !newsImagePattern.test(imageData)) return json({ error: 'Agrega una imagen WebP válida de hasta 360 KB.' }, 400);
     const id = crypto.randomUUID();
-    await env.DB.prepare(`INSERT INTO news_posts (id, title, category, excerpt, body, author_id, author_name)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(id, title, category, excerpt, body, user.id, forumName(user)).run();
+    await env.DB.prepare(`INSERT INTO news_posts (id, title, category, excerpt, body, image_data, author_id, author_name, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'published')`).bind(id, title, category, excerpt, body, imageData, user.id, forumName(user)).run();
     return json({ ok: true, id }, 201);
   }
+  const adminNewsMatch = url.pathname.match(/^\/api\/admin\/news\/([0-9a-f-]{36})$/i);
+  if (adminNewsMatch && request.method === 'GET') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
+    const article = await env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName,
+      published_at AS publishedAt, updated_at AS updatedAt, status FROM news_posts WHERE id = ?`).bind(adminNewsMatch[1]).first();
+    return article ? json({ news: article }) : json({ error: 'No se encontró esa noticia.' }, 404);
+  }
+  if (adminNewsMatch && request.method === 'PUT') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
+    const payload = await readJson(request, 380_000);
+    if (payload.error) return json({ error: payload.error }, 400);
+    const title = String(payload.title || '').trim();
+    const category = String(payload.category || '').trim();
+    const excerpt = String(payload.excerpt || '').trim();
+    const body = String(payload.body || '').trim();
+    const imageData = payload.imageData;
+    const status = String(payload.status || 'published');
+    if (title.length < 5 || title.length > 100) return json({ error: 'El título debe tener entre 5 y 100 caracteres.' }, 400);
+    if (!newsCategories.has(category)) return json({ error: 'Elige una categoría válida.' }, 400);
+    if (excerpt.length < 10 || excerpt.length > 240) return json({ error: 'El resumen debe tener entre 10 y 240 caracteres.' }, 400);
+    if (body.length < 20 || body.length > 5_000) return json({ error: 'La noticia debe tener entre 20 y 5.000 caracteres.' }, 400);
+    if (imageData !== null && (typeof imageData !== 'string' || imageData.length > newsImageMaxLength || !newsImagePattern.test(imageData))) return json({ error: 'La imagen no es válida o supera los 360 KB.' }, 400);
+    if (!['published', 'archived'].includes(status)) return json({ error: 'El estado de la noticia no es válido.' }, 400);
+    const result = await env.DB.prepare(`UPDATE news_posts SET title = ?, category = ?, excerpt = ?, body = ?, image_data = ?, status = ?, updated_at = datetime('now') WHERE id = ?`)
+      .bind(title, category, excerpt, body, imageData, status, adminNewsMatch[1]).run();
+    if (!result.meta?.changes) return json({ error: 'No se encontró esa noticia.' }, 404);
+    return json({ ok: true });
+  }
+  if (adminNewsMatch && request.method === 'PATCH') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
+    const payload = await readJson(request, 1_000);
+    if (payload.error) return json({ error: payload.error }, 400);
+    const status = String(payload.status || '');
+    if (!['published', 'archived'].includes(status)) return json({ error: 'El estado de la noticia no es válido.' }, 400);
+    const result = await env.DB.prepare("UPDATE news_posts SET status = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(status, adminNewsMatch[1]).run();
+    if (!result.meta?.changes) return json({ error: 'No se encontró esa noticia.' }, 404);
+    return json({ ok: true });
+  }
+  if (adminNewsMatch && request.method === 'DELETE') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
+    const result = await env.DB.prepare('DELETE FROM news_posts WHERE id = ?').bind(adminNewsMatch[1]).run();
+    if (!result.meta?.changes) return json({ error: 'No se encontró esa noticia.' }, 404);
+    return json({ ok: true });
+  }
+
   if (url.pathname === '/api/forum/threads' && request.method === 'GET') {
     const { results = [] } = await env.DB.prepare(`SELECT t.id, t.title, t.body, t.author_name AS authorName, t.created_at AS createdAt,
       (SELECT COUNT(*) FROM forum_posts p WHERE p.thread_id = t.id) AS replyCount
