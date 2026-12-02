@@ -131,3 +131,87 @@ if (authResult) {
   history.replaceState({}, '', location.pathname);
 }
 refreshAccount();
+
+if (new URLSearchParams(location.search).get('account') === '1') {
+  accountDialog.showModal();
+  history.replaceState({}, '', location.pathname);
+}
+
+const newsFeed = document.querySelector('#news-feed');
+const adminNewsEditor = document.querySelector('#admin-news-editor');
+const newsForm = document.querySelector('#news-form');
+const newsNote = document.querySelector('#news-note');
+const newsArt = { Aviso: 'art-war', Eventos: 'art-kingdom', Modalidades: 'art-forest', Comunidad: 'art-kingdom' };
+
+function newsDate(value) {
+  const date = new Date(`${String(value || '').replace(' ', 'T')}Z`);
+  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium' }).format(date);
+}
+
+function renderNews(item, index) {
+  const article = document.createElement('article');
+  article.className = `news-card${index === 0 ? ' news-feature' : ''}`;
+  const art = document.createElement('div');
+  art.className = `news-art ${newsArt[item.category] || 'art-war'}`;
+  const tag = document.createElement('span'); tag.className = 'art-tag'; tag.textContent = item.category;
+  const symbol = document.createElement('span'); symbol.className = 'art-symbol'; symbol.textContent = index === 0 ? '⚔' : '✦';
+  const caption = document.createElement('span'); caption.className = 'art-caption'; caption.textContent = 'NOTICIAS CTG NETWORK';
+  art.append(tag, symbol, caption);
+  const content = document.createElement('div'); content.className = 'news-body';
+  const meta = document.createElement('p'); meta.className = 'card-meta'; meta.textContent = `${item.category.toUpperCase()} · ${newsDate(item.publishedAt)}`;
+  const title = document.createElement('h3'); title.textContent = item.title;
+  const excerpt = document.createElement('p'); excerpt.textContent = item.excerpt;
+  const details = document.createElement('details'); details.className = 'news-full';
+  const summary = document.createElement('summary'); summary.className = 'read-link'; summary.textContent = 'Leer noticia →';
+  const body = document.createElement('p'); body.className = 'news-full-body'; body.textContent = item.body;
+  details.append(summary, body);
+  content.append(meta, title, excerpt, details);
+  article.append(art, content);
+  return article;
+}
+
+async function loadNews() {
+  if (!newsFeed) return;
+  try {
+    const response = await fetch('/api/news', { cache: 'no-store' });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'No se pudieron cargar las noticias.');
+    if (!payload.news.length) {
+      const empty = document.createElement('p'); empty.className = 'news-empty'; empty.textContent = 'Pronto compartiremos noticias de la network.';
+      newsFeed.replaceChildren(empty);
+      return;
+    }
+    newsFeed.replaceChildren(...payload.news.slice(0, 3).map(renderNews));
+  } catch {
+    const unavailable = document.createElement('p'); unavailable.className = 'news-empty'; unavailable.textContent = 'Las noticias no están disponibles por el momento.';
+    newsFeed.replaceChildren(unavailable);
+  }
+}
+
+async function prepareNewsEditor() {
+  if (!adminNewsEditor) return;
+  try {
+    const response = await fetch('/api/me', { cache: 'no-store' });
+    const { user } = await response.json();
+    adminNewsEditor.hidden = user?.role !== 'admin';
+  } catch { adminNewsEditor.hidden = true; }
+}
+
+newsForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = newsForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  newsNote.textContent = 'Publicando…';
+  try {
+    const response = await fetch('/api/admin/news', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: document.querySelector('#news-title').value, category: document.querySelector('#news-category').value, excerpt: document.querySelector('#news-excerpt').value, body: document.querySelector('#news-body').value }) });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'No se pudo publicar la noticia.');
+    newsForm.reset();
+    newsNote.textContent = 'Noticia publicada.';
+    await loadNews();
+  } catch (error) { newsNote.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+
+loadNews();
+prepareNewsEditor();
