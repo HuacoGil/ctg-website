@@ -1,17 +1,14 @@
 const textEncoder = new TextEncoder();
-const cookieNames = { session: 'ctg_session', google: 'ctg_oauth_google', discord: 'ctg_oauth_discord' };
+const cookieNames = { session: 'ctg_session', google: 'ctg_oauth_google' };
 const providers = {
   google: {
     idKey: 'GOOGLE_CLIENT_ID', secretKey: 'GOOGLE_CLIENT_SECRET',
     authorize: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token',
     scope: 'openid email profile',
   },
-  discord: {
-    idKey: 'DISCORD_CLIENT_ID', secretKey: 'DISCORD_CLIENT_SECRET',
-    authorize: 'https://discord.com/oauth2/authorize', token: 'https://discord.com/api/oauth2/token',
-    scope: 'identify email',
-  },
 };
+const avatarMaxLength = 210_000;
+const avatarPattern = /^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 function toBase64Url(bytes) {
   let binary = '';
@@ -101,7 +98,7 @@ async function startOAuth(provider, request, env) {
   const signature = await hmac(`${provider}:${state}:${verifier}`, env.SESSION_SECRET);
   const callback = `${new URL(request.url).origin}/auth/${provider}/callback`;
   const target = new URL(config.authorize);
-  target.search = new URLSearchParams({ client_id: env[config.idKey], redirect_uri: callback, response_type: 'code', scope: config.scope, state, code_challenge: challenge, code_challenge_method: 'S256', ...(provider === 'discord' ? { prompt: 'consent' } : {}) }).toString();
+  target.search = new URLSearchParams({ client_id: env[config.idKey], redirect_uri: callback, response_type: 'code', scope: config.scope, state, code_challenge: challenge, code_challenge_method: 'S256' }).toString();
   return redirect(target.toString(), [setCookie(cookieNames[provider], `${state}.${verifier}.${signature}`, 600)]);
 }
 
@@ -112,20 +109,10 @@ async function providerIdentity(provider, code, request, env, verifier) {
   const token = await tokenResponse.json();
   if (!tokenResponse.ok || !token.access_token) throw new Error('Token exchange failed');
 
-  let profile;
-  if (provider === 'google') {
-    const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${token.access_token}` } });
-    profile = await response.json();
-    if (!response.ok || !profile.sub || profile.email_verified !== true) throw new Error('Google profile is not verified');
-  } else {
-    const response = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token.access_token}` } });
-    profile = await response.json();
-    if (!response.ok || !profile.id) throw new Error('Discord profile missing');
-    profile.sub = profile.id;
-    profile.name = profile.global_name || profile.username || 'Viajero';
-    if (profile.email && profile.verified !== true) profile.email = null;
-  }
-  return { subject: String(profile.sub), email: profile.email || null, name: profile.name || profile.displayName || profile.username || 'Viajero' };
+  const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${token.access_token}` } });
+  const profile = await response.json();
+  if (!response.ok || !profile.sub || profile.email_verified !== true) throw new Error('Google profile is not verified');
+  return { subject: String(profile.sub), email: profile.email || null, name: profile.name || 'Viajero' };
 }
 
 async function handleCallback(provider, request, env) {
@@ -165,6 +152,32 @@ async function handleApi(request, env, url) {
     const session = await readSession(request, env);
     return json({ user: session ? await getPublicUser(env.DB, session.sub) : null });
   }
+  if (url.pathname === '/api/profile/avatar') {
+    const session = await readSession(request, env);
+    if (!session) return json({ error: 'Inicia sesión primero.' }, 401);
+    try {
+      if (request.method === 'GET') {
+        const row = await env.DB.prepare('SELECT avatar_data FROM accounts WHERE id = ?').bind(session.sub).first();
+        return json({ avatarData: row?.avatar_data || null });
+      }
+      if (request.method === 'POST') {
+        let payload;
+        try { payload = await request.json(); } catch { return json({ error: 'La solicitud no contiene JSON válido.' }, 400); }
+        const imageData = payload.imageData;
+        if (typeof imageData !== 'string' || imageData.length > avatarMaxLength || !avatarPattern.test(imageData)) return json({ error: 'La foto no es válida o supera el tamaño permitido.' }, 400);
+        await env.DB.prepare('UPDATE accounts SET avatar_data = ? WHERE id = ?').bind(imageData, session.sub).run();
+        return json({ ok: true });
+      }
+      if (request.method === 'DELETE') {
+        await env.DB.prepare('UPDATE accounts SET avatar_data = NULL WHERE id = ?').bind(session.sub).run();
+        return json({ ok: true });
+      }
+    } catch (error) {
+      if (String(error?.message || '').includes('avatar_data')) return json({ error: 'Falta aplicar la actualización de la base de datos para activar las fotos de perfil.' }, 503);
+      throw error;
+    }
+    return json({ error: 'Método no permitido.' }, 405);
+  }
   if (url.pathname === '/api/profile' && request.method === 'POST') {
     const session = await readSession(request, env);
     if (!session) return json({ error: 'Inicia sesión primero.' }, 401);
@@ -180,9 +193,9 @@ async function handleApi(request, env, url) {
   }
   if (url.pathname === '/auth/logout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': setCookie(cookieNames.session, '', 0) });
 
-  const auth = url.pathname.match(/^\/auth\/(google|discord)$/);
+  const auth = url.pathname.match(/^\/auth\/(google)$/);
   if (auth && request.method === 'GET') return startOAuth(auth[1], request, env);
-  const callback = url.pathname.match(/^\/auth\/(google|discord)\/callback$/);
+  const callback = url.pathname.match(/^\/auth\/(google)\/callback$/);
   if (callback && request.method === 'GET') return handleCallback(callback[1], request, env);
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return json({ error: 'No encontrado.' }, 404);
   return env.ASSETS.fetch(request);

@@ -119,6 +119,22 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); fo
 .account-switch button { color: #bf4b0c; font-size: 12px; }
 .profile-save-button { padding: 13px; background: var(--gold); color: #17181c; font: 900 12px var(--sans); }
 .profile-save-button:hover { background: var(--gold-light); transform: translateY(-2px); }
+.profile-photo { display: flex; align-items: center; gap: 15px; margin: 18px 0 16px; padding: 14px; border: 1px solid #d2d4d9; border-radius: 16px; background: #e4e6ea; }
+.profile-photo[hidden] { display: none; }
+.avatar-preview { flex: 0 0 76px; width: 76px; height: 76px; overflow: hidden; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: linear-gradient(145deg, #ff9a3d, #df4d0a); color: #17181c; box-shadow: 0 3px 0 #b8440a; }
+.avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-preview img[hidden] { display: none; }
+.avatar-preview span { font: 400 17px var(--serif); }
+.avatar-preview img:not([hidden]) + span { display: none; }
+.avatar-controls { min-width: 0; }
+.avatar-controls strong { color: #25272d; font-size: 13px; font-weight: 1000; }
+.avatar-controls p { margin: 4px 0 9px; color: #666971; font-size: 11px; line-height: 1.45; }
+.avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-actions button { padding: 8px 12px; border: 0; border-radius: 999px; background: #17181c; color: #fff; font: 900 11px var(--sans); cursor: pointer; }
+.avatar-actions button:hover { background: var(--gold); color: #17181c; }
+.avatar-actions button[hidden] { display: none; }
+.avatar-note { min-height: 0; }
+.avatar-note:empty { display: none; }
 .logout-button { color: #b5480a; font-size: 11px; font-weight: 900; }
 .network-actions { display: grid; grid-template-columns: 1.08fr .92fr; gap: 18px; padding: 68px 10%; background: var(--paper); }
 .network-actions .community-section, .store-section { min-height: 260px; margin: 0; padding: 30px; border: 2px solid #d1d3d9; border-radius: 22px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
@@ -167,5 +183,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); fo
   .network-actions .community-section, .store-section { min-height: 235px; padding: 24px; }
   .network-actions .community-section h2, .store-section h2 { font-size: 20px; }
   .store-badge { top: 17px; right: 17px; }
+  .profile-photo { align-items: flex-start; gap: 11px; padding: 11px; }
+  .avatar-preview { flex-basis: 62px; width: 62px; height: 62px; }
+  .avatar-controls p { font-size: 10px; }
   .account-cta { padding: 10px 9px; font-size: 8px; }
 }
