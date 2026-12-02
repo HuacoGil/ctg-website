@@ -68,15 +68,15 @@ async function loadThreads() {
     const response = await fetch('/api/forum/threads', { cache: 'no-store' });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudieron cargar los temas.');
+    canCreateThread = Boolean(payload.canCreateThread);
+    updateForumIdentity();
+    $('#open-composer').disabled = Boolean(currentUser?.minecraftUsername) && !canCreateThread;
+    $('#open-composer').textContent = canCreateThread || !currentUser?.minecraftUsername ? 'Crear tema ＋' : 'Ya publicaste hoy';
     if (!payload.threads.length) {
       forumMessage.textContent = 'Aún no hay temas publicados.';
       return;
     }
     forumMessage.textContent = '';
-    canCreateThread = Boolean(payload.canCreateThread);
-    updateForumIdentity();
-    $('#open-composer').disabled = Boolean(currentUser?.minecraftUsername) && !canCreateThread;
-    $('#open-composer').textContent = canCreateThread || !currentUser?.minecraftUsername ? 'Crear tema ＋' : 'Ya publicaste hoy';
     threadList.append(...payload.threads.map(makeThreadCard));
   } catch (error) { forumMessage.textContent = error.message; }
 }
