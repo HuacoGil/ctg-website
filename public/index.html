@@ -45,14 +45,19 @@
     <section class="section news-section" id="noticias">
       <div class="section-heading"><div><p class="eyebrow dark-eyebrow">NOVEDADES DE CTG NETWORK</p><h2>Noticias de la network</h2></div><a class="arrow-link" href="#comunidad">Ver todas <span>↗</span></a></div>
       <div class="admin-news-editor" id="admin-news-editor" hidden>
-        <p class="eyebrow dark-eyebrow">PANEL DE ADMINISTRACIÓN</p><h3>Publicar noticia</h3>
+        <p class="eyebrow dark-eyebrow">PANEL DE ADMINISTRACIÓN</p><h3 id="news-editor-title">Publicar noticia</h3>
         <form id="news-form" class="news-form">
           <label for="news-title">Título</label><input id="news-title" maxlength="100" minlength="5" required>
           <label for="news-category">Categoría</label><select id="news-category"><option>Aviso</option><option>Eventos</option><option>Modalidades</option><option>Comunidad</option></select>
           <label for="news-excerpt">Resumen</label><input id="news-excerpt" maxlength="240" minlength="10" required>
           <label for="news-body">Contenido</label><textarea id="news-body" rows="6" maxlength="5000" minlength="20" required></textarea>
-          <div class="news-form-footer"><p id="news-note" aria-live="polite"></p><button class="button button-dark" type="submit">Publicar noticia <span>→</span></button></div>
+          <label for="news-image-file">Imagen de portada</label>
+          <input id="news-image-file" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <div class="news-image-tools"><img id="news-image-preview" alt="Vista previa de la imagen" hidden><button id="clear-news-image" type="button" hidden>Quitar imagen</button></div>
+          <p id="news-image-note" class="news-image-note">La imagen se optimiza automáticamente. Máximo 1600 px y 360 KB.</p>
+          <div class="news-form-footer"><p id="news-note" aria-live="polite"></p><div class="news-form-actions"><button class="button button-dark" id="news-submit" type="submit">Publicar noticia <span>→</span></button><button class="news-cancel-edit" id="cancel-news-edit" type="button" hidden>Cancelar edición</button></div></div>
         </form>
+        <div class="news-management"><h4>Publicaciones</h4><p class="news-management-note">Edita, archiva, restaura o elimina una noticia.</p><div id="admin-news-list" aria-live="polite"></div></div>
       </div>
       <div class="news-grid" id="news-feed" aria-live="polite"><p class="news-loading">Cargando noticias…</p></div>
 
