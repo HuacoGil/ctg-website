@@ -145,7 +145,6 @@ async function getPublicUser(db, userId) {
 }
 
 const newsCategories = new Set(['Aviso', 'Eventos', 'Modalidades', 'Comunidad']);
-const forumIdPattern = /^[0-9a-f-]{36}$/i;
 
 function sameOrigin(request) {
   const origin = request.headers.get('Origin');
@@ -153,6 +152,8 @@ function sameOrigin(request) {
 }
 
 async function readJson(request, maxBytes = 8_000) {
+  const declaredLength = Number(request.headers.get('Content-Length') || 0);
+  if (declaredLength > maxBytes) return { error: 'El contenido supera el límite permitido.' };
   const raw = await request.text();
   if (textEncoder.encode(raw).length > maxBytes) return { error: 'El contenido supera el límite permitido.' };
   try { return JSON.parse(raw); } catch { return { error: 'La solicitud no contiene JSON válido.' }; }
