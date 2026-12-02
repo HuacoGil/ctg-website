@@ -12,19 +12,55 @@ nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () =>
 
 const accountDialog = document.querySelector('#account-dialog');
 const accountNote = document.querySelector('#account-note');
+const accountIntro = document.querySelector('#account-intro');
+const providerList = document.querySelector('.provider-list');
+const registrationFields = document.querySelector('#registration-fields');
+const accountSwitch = document.querySelector('#account-switch');
 const avatarEditor = document.querySelector('#avatar-editor');
+let accountMode = 'register';
+
+function setAccountMode(mode) {
+  accountMode = mode;
+  const title = document.querySelector('#account-title');
+  const switchButton = document.querySelector('#switch-login');
+  if (mode === 'complete-registration') {
+    title.textContent = 'Termina tu registro';
+    accountIntro.textContent = 'Google quedó vinculado. Escribe tu nombre de Minecraft para crear la cuenta.';
+    providerList.hidden = true;
+    registrationFields.hidden = false;
+    accountSwitch.hidden = true;
+    document.querySelector('#save-minecraft').textContent = 'Crear cuenta';
+    accountNote.textContent = '';
+    return;
+  }
+  if (mode === 'account') return;
+  const loggingIn = mode === 'login';
+  title.textContent = loggingIn ? 'Inicia sesión' : 'Crea tu cuenta';
+  accountIntro.textContent = loggingIn
+    ? 'Continúa con el Google que usaste al registrarte. Tu nombre de Minecraft ya está guardado.'
+    : 'Vincula Google. Si es tu primera vez, después te pediremos tu nombre de Minecraft.';
+  providerList.hidden = false;
+  registrationFields.hidden = true;
+  accountSwitch.hidden = false;
+  accountSwitch.firstChild.textContent = loggingIn ? '¿Aún no tienes cuenta? ' : '¿Ya tienes una cuenta? ';
+  switchButton.textContent = loggingIn ? 'Crear cuenta' : 'Iniciar sesión';
+  accountNote.textContent = '';
+}
+
 const avatarImage = document.querySelector('#avatar-image');
 const avatarNote = document.querySelector('#avatar-note');
 const avatarFile = document.querySelector('#avatar-file');
 const chooseAvatar = document.querySelector('#choose-avatar');
 const removeAvatar = document.querySelector('#remove-avatar');
-document.querySelector('#open-account').addEventListener('click', () => accountDialog.showModal());
+document.querySelector('#open-account').addEventListener('click', () => {
+  setAccountMode(signedInUser ? 'account' : 'register');
+  accountDialog.showModal();
+});
 document.querySelector('#close-account').addEventListener('click', () => accountDialog.close());
 accountDialog.addEventListener('click', (event) => { if (event.target === accountDialog) accountDialog.close(); });
 document.querySelectorAll('[data-provider]').forEach((button) => button.addEventListener('click', () => location.assign(`/auth/${button.dataset.provider.toLowerCase()}`)));
 document.querySelector('#switch-login').addEventListener('click', () => {
-  document.querySelector('#account-title').textContent = 'Inicia sesión';
-  accountNote.textContent = 'Usa Google con el que creaste tu cuenta.';
+  setAccountMode(accountMode === 'login' ? 'register' : 'login');
 });
 
 function showAvatar(data) {
@@ -50,11 +86,17 @@ async function refreshAccount() {
   const { user } = await result.json();
   signedInUser = user;
   if (!user) return;
+  accountMode = 'account';
   document.querySelector('#account-title').textContent = `Hola, ${user.name}`;
+  accountIntro.textContent = 'Tu cuenta está vinculada con Google y este nombre de Minecraft.';
+  providerList.hidden = true;
+  registrationFields.hidden = false;
   document.querySelector('#save-minecraft').hidden = false;
+  document.querySelector('#save-minecraft').textContent = 'Guardar perfil';
   document.querySelector('#logout-account').hidden = false;
   document.querySelector('#minecraft-name').value = user.minecraftUsername || '';
-  document.querySelector('#switch-login').hidden = true;
+  accountSwitch.hidden = true;
+  providerList.hidden = true;
   avatarEditor.hidden = false;
   const status = user.minecraftVerified ? 'Minecraft verificado' : 'Minecraft aún sin verificar';
   accountNote.textContent = `${user.email || user.provider} · ${status}${user.role === 'admin' ? ' · Administrador' : ''}`;
@@ -117,20 +159,52 @@ removeAvatar.addEventListener('click', async () => {
 });
 
 document.querySelector('#save-minecraft').addEventListener('click', async () => {
+  const button = document.querySelector('#save-minecraft');
   const minecraftUsername = document.querySelector('#minecraft-name').value.trim();
-  const response = await fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ minecraftUsername }) });
-  const payload = await response.json();
-  accountNote.textContent = payload.message || payload.error || 'No se pudo guardar el perfil.';
-  if (response.ok) signedInUser = payload.user;
+  const creating = accountMode === 'complete-registration';
+  button.disabled = true;
+  accountNote.textContent = creating ? 'Creando cuenta…' : 'Guardando…';
+  try {
+    const response = await fetch(creating ? '/api/register' : '/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minecraftUsername }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'No se pudo guardar el perfil.');
+    signedInUser = payload.user || signedInUser;
+    accountNote.textContent = payload.message || (creating ? 'Cuenta creada.' : 'Perfil guardado.');
+    if (creating) {
+      history.replaceState({}, '', location.pathname);
+      await refreshAccount();
+    }
+  } catch (error) { accountNote.textContent = error.message; }
+  finally { button.disabled = false; }
 });
 document.querySelector('#logout-account').addEventListener('click', async () => { await fetch('/auth/logout', { method: 'POST' }); location.reload(); });
 const authResult = new URLSearchParams(location.search).get('auth');
 if (authResult) {
   accountDialog.showModal();
-  accountNote.textContent = authResult === 'success' ? 'Inicio de sesión completado.' : authResult === 'not-configured' ? 'Google aún necesita sus credenciales OAuth.' : 'No se pudo completar el inicio de sesión. Inténtalo de nuevo.';
+  if (authResult === 'register') {
+    setAccountMode('complete-registration');
+  } else {
+    setAccountMode('login');
+    accountNote.textContent = authResult === 'success' ? 'Inicio de sesión completado.' : authResult === 'not-configured' ? 'Google no está configurado en el servidor. Revisa GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y SESSION_SECRET.' : 'Google no pudo completar el acceso. Revisa la URL de retorno autorizada en Google Cloud.';
+  }
   history.replaceState({}, '', location.pathname);
 }
 refreshAccount();
+
+async function checkGoogleAvailability() {
+  try {
+    const response = await fetch('/api/providers', { cache: 'no-store' });
+    const providers = await response.json();
+    if (!response.ok || providers.google) return;
+    document.querySelector('[data-provider="Google"]').disabled = true;
+    if (!authResult) accountNote.textContent = 'El acceso de Google aún no está configurado en el servidor.';
+  } catch { /* The site can still show the sign-in form if provider status is unavailable. */ }
+}
+checkGoogleAvailability();
 
 if (new URLSearchParams(location.search).get('account') === '1') {
   accountDialog.showModal();
