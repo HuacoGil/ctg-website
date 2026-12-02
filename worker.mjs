@@ -1,15 +1,10 @@
 const textEncoder = new TextEncoder();
-const cookieNames = { session: 'ctg_session', google: 'ctg_oauth_google', microsoft: 'ctg_oauth_microsoft', discord: 'ctg_oauth_discord' };
+const cookieNames = { session: 'ctg_session', google: 'ctg_oauth_google', discord: 'ctg_oauth_discord' };
 const providers = {
   google: {
     idKey: 'GOOGLE_CLIENT_ID', secretKey: 'GOOGLE_CLIENT_SECRET',
     authorize: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token',
     scope: 'openid email profile',
-  },
-  microsoft: {
-    idKey: 'MICROSOFT_CLIENT_ID', secretKey: 'MICROSOFT_CLIENT_SECRET',
-    authorize: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    scope: 'openid profile email User.Read',
   },
   discord: {
     idKey: 'DISCORD_CLIENT_ID', secretKey: 'DISCORD_CLIENT_SECRET',
@@ -122,13 +117,6 @@ async function providerIdentity(provider, code, request, env, verifier) {
     const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${token.access_token}` } });
     profile = await response.json();
     if (!response.ok || !profile.sub || profile.email_verified !== true) throw new Error('Google profile is not verified');
-  } else if (provider === 'microsoft') {
-    const response = await fetch('https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName', { headers: { Authorization: `Bearer ${token.access_token}` } });
-    profile = await response.json();
-    if (!response.ok || !profile.id) throw new Error('Microsoft profile missing');
-    profile.sub = profile.id;
-    profile.email = profile.mail || profile.userPrincipalName || null;
-    profile.name = profile.displayName || 'Viajero';
   } else {
     const response = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token.access_token}` } });
     profile = await response.json();
@@ -192,9 +180,9 @@ async function handleApi(request, env, url) {
   }
   if (url.pathname === '/auth/logout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': setCookie(cookieNames.session, '', 0) });
 
-  const auth = url.pathname.match(/^\/auth\/(google|microsoft|discord)$/);
+  const auth = url.pathname.match(/^\/auth\/(google|discord)$/);
   if (auth && request.method === 'GET') return startOAuth(auth[1], request, env);
-  const callback = url.pathname.match(/^\/auth\/(google|microsoft|discord)\/callback$/);
+  const callback = url.pathname.match(/^\/auth\/(google|discord)\/callback$/);
   if (callback && request.method === 'GET') return handleCallback(callback[1], request, env);
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return json({ error: 'No encontrado.' }, 404);
   return env.ASSETS.fetch(request);

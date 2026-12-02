@@ -1,0 +1,148 @@
+:root {
+  --ink: #17181c;
+  --ink-soft: #25272d;
+  --paper: #f0f1f3;
+  --paper-deep: #dfe1e5;
+  --gold: #f36b19;
+  --gold-light: #ff9a3d;
+  --muted: #777a82;
+  --serif: 'Bungee', Impact, sans-serif;
+  --sans: 'Nunito Sans', Arial, sans-serif;
+}
+
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; }
+.topline { height: 32px; padding-inline: 6%; background: var(--gold); color: #17181c; font-size: 9px; font-weight: 900; letter-spacing: .13em; }
+.site-header { height: 88px; padding-inline: 6%; background: #17181c; border-bottom: 3px solid var(--gold); }
+.brand { gap: 10px; }
+.brand-copy b { font: 400 17px var(--serif); letter-spacing: .04em; color: #fff; }
+.brand-copy small { color: #aeb1b8; font-weight: 800; letter-spacing: .13em; }
+.main-nav { gap: 28px; }
+.main-nav a, .footer-links a { color: #d5d7dc; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.main-nav a:hover, .footer-links a:hover { color: var(--gold-light); }
+.header-cta, .account-cta, .copy-button, .button, .provider-button, .profile-save-button { border-radius: 999px; transition: transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease; }
+.header-cta { padding: 12px 18px; background: var(--gold); border: 2px solid var(--gold); color: #17181c; font-size: 11px; font-weight: 900; letter-spacing: .02em; }
+.header-cta:hover, .button-gold:hover { background: var(--gold-light); border-color: var(--gold-light); color: #17181c; transform: translateY(-2px); box-shadow: 0 7px 18px #f36b1945; }
+.menu-toggle { border-radius: 12px; }
+.hero { min-height: 610px; height: min(72vw, 760px); background-color: #202126; }
+.hero-shade { background: linear-gradient(90deg, #17181cf2 0%, #17181cd9 42%, #17181c4d 100%), linear-gradient(0deg, #17181c9c, transparent 35%); }
+.hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .13; background-image: radial-gradient(#ff9a3d 1px, transparent 1px); background-size: 17px 17px; mask-image: linear-gradient(90deg, #000, transparent 70%); }
+.hero-content { margin-left: 10%; max-width: 660px; }
+.eyebrow { color: var(--gold-light); font-size: 10px; font-weight: 900; letter-spacing: .13em; }
+.hero .eyebrow i { height: 3px; border-radius: 4px; background: var(--gold); }
+.hero h1 { font: 400 clamp(38px, 5.5vw, 68px)/1.22 var(--serif); letter-spacing: -.025em; text-shadow: 0 4px 0 #0005; }
+.hero h1 em, .world-intro h2 em { color: var(--gold-light); }
+.hero-copy { max-width: 450px; color: #e0e1e5; font-size: 15px; font-weight: 600; line-height: 1.7; }
+.button { padding: 15px 21px; font-size: 11px; font-weight: 900; letter-spacing: .02em; }
+.button-gold { background: var(--gold); color: #17181c; box-shadow: 0 5px 0 #a7440d; }
+.text-link { font-size: 12px; font-weight: 800; border-bottom: 2px solid #f36b1980; }
+.hero-status { color: #e0e1e5; font-size: 10px; font-weight: 800; }
+.hero-status b { color: var(--gold-light); }
+.hero-caption { color: #fff; font: 12px var(--serif); }
+.hero-caption span+span { color: #d7d8dc; font: 800 9px var(--sans); }
+.connect-strip { min-height: 104px; padding-inline: 10%; background: #25272d; color: #fff; }
+.connect-label { color: #ffb36e; font-size: 10px; font-weight: 900; }
+.server-address { border-color: #ffffff30; }
+.server-address small, .shop-strip small { color: #b3b5bc; font-size: 9px; font-weight: 900; }
+.server-address strong { font: 800 16px var(--sans); letter-spacing: .02em; }
+.copy-button { padding: 11px 17px; background: transparent; border: 2px solid var(--gold); color: #ffad6a; font-size: 11px; font-weight: 900; }
+.copy-button:not(:disabled):hover { background: var(--gold); color: #17181c; transform: translateY(-2px); }
+.connect-note { color: #c4c6cc; font-size: 10px; font-weight: 700; }
+.section { padding-block: 88px; }
+.dark-eyebrow { color: #cc4e0b; }
+.section h2, .wiki-copy h2 { font: 400 29px/1.4 var(--serif); letter-spacing: 0; }
+.section-heading { margin-bottom: 28px; }
+.arrow-link { color: #a84008; font-size: 11px; font-weight: 900; border-bottom: 2px solid #f36b1970; }
+.news-grid { gap: 20px; }
+.news-card { overflow: hidden; border: 1px solid #d5d7dc; border-radius: 18px; background: #fff; box-shadow: 0 9px 24px #17181c12; transition: transform .2s ease, box-shadow .2s ease; }
+.news-card:hover { transform: translateY(-5px); box-shadow: 0 16px 32px #17181c20; }
+.news-art, .news-feature .news-art { height: 210px; }
+.art-tag { border: 0; border-radius: 999px; background: var(--gold); color: #17181c; font-size: 8px; font-weight: 1000; }
+.news-body { padding: 21px; }
+.card-meta { color: #b84b0c; font-weight: 900; }
+.news-body h3 { font: 800 18px/1.35 var(--sans); }
+.news-body>p:not(.card-meta) { color: #676a72; font-size: 13px; }
+.read-link { color: #b5480a; font-size: 11px; font-weight: 900; }
+.world-section { background: radial-gradient(ellipse at 80% 5%, #f36b1926, transparent 38%), #17181c; }
+.world-section:after { color: #f36b1915; }
+.world-intro h2 { font: 400 36px/1.4 var(--serif); }
+.world-intro>p:not(.eyebrow) { color: #c2c4ca; font-size: 13px; }
+.world-cards { gap: 14px; }
+.world-card { min-height: 250px; padding: 19px; overflow: hidden; border: 1px solid #ffffff24; border-radius: 18px; background: #ffffff08; }
+.world-card:hover { border-color: var(--gold); box-shadow: 0 10px 25px #0004; transform: translateY(-5px) rotate(-.5deg); }
+.world-number { color: #ffab67; font-size: 8px; font-weight: 900; }
+.world-icon { color: var(--gold-light); }
+.world-card h3 { font: 400 17px var(--serif); }
+.world-card p { color: #c2c4ca; font-size: 12px; }
+.mode-active { border: 2px solid var(--gold); background: linear-gradient(145deg, #f36b1924, #ffffff08 70%); }
+.mode-status { color: #d7d9de; font-size: 10px; font-weight: 800; }
+.mode-active .mode-status { color: #ffad6a; }
+.wiki-banner { padding: 42px 5%; border: 2px solid #d2d4d9; border-radius: 22px; background: linear-gradient(135deg, #fff, #e3e5e9); box-shadow: 0 12px 28px #17181c12; }
+.wiki-seal { border: 3px solid var(--gold); color: #c94d0b; background: #fff; box-shadow: 0 5px 0 #f36b1925; }
+.wiki-copy h2 { font-size: 25px; }
+.wiki-copy>p:last-child { color: #666971; font-size: 12px; }
+.wiki-links a { border-color: #c8cbd1; color: #34363c; font-size: 11px; font-weight: 800; }
+.wiki-links a:hover { color: #c94d0b; }
+.wiki-links a span { color: #d9530d; }
+.button-dark { border: 0; background: #202126; color: #fff; box-shadow: 0 5px 0 #0b0c0e; }
+.button-dark:hover { background: var(--gold); color: #17181c; transform: translateY(-2px); }
+.community-section { background: var(--gold); color: #17181c; }
+.community-section .eyebrow { color: #42200d; }
+.community-section h2 { font: 400 24px var(--serif); }
+.community-section>div>p:last-child { color: #38271b; font-size: 12px; font-weight: 700; }
+.community-section .button-gold { background: #17181c; color: #fff; box-shadow: 0 5px 0 #9e3d08; }
+.button-outline { border: 2px solid #17181c; color: #17181c; }
+.button-outline:hover { background: #17181c; color: #fff; transform: translateY(-2px); }
+.shop-strip { background: #dfe1e5; border-color: #c8cbd1; }
+.shop-icon { color: #d9530d; }
+.shop-strip strong { font: 800 15px var(--sans); }
+.shop-strip>a { color: #ad450b; font-size: 10px; font-weight: 900; }
+.site-footer { background: #111216; color: #fff; }
+.site-footer>p { color: #b3b5bc; font-size: 11px; }
+.copyright { border-color: #ffffff20; color: #858891; font-weight: 800; }
+.header-actions { gap: 10px; }
+.account-cta { border: 2px solid #ffffff30; color: #f2f3f5; font-size: 11px; font-weight: 900; }
+.account-cta:hover { border-color: var(--gold); color: var(--gold-light); }
+.account-cta span { color: var(--gold-light); }
+.account-dialog { border: 3px solid var(--gold); border-radius: 22px; background: #f0f1f3; box-shadow: 0 24px 90px #000b; }
+.account-dialog::backdrop { background: #090a0dd9; }
+.dialog-close { color: #292b31; }
+.account-emblem { border: 3px solid var(--gold); color: #ce4f0b; background: #fff; }
+.account-dialog h2 { font: 400 24px var(--serif); }
+.account-intro { color: #5e6169; font-size: 13px; }
+.provider-button { height: 48px; border: 2px solid #d3d5da; border-radius: 13px; background: #fff; color: #25272d; font-size: 13px; font-weight: 900; }
+.provider-button:hover { border-color: var(--gold); background: #fff3e8; transform: translateY(-2px); }
+.provider-icon { color: #d9530d; }
+.minecraft-label { color: #393b42; font-size: 11px; font-weight: 900; }
+.account-dialog input { height: 46px; border: 2px solid #d3d5da; border-radius: 12px; background: #fff; font: 700 13px var(--sans); outline-color: var(--gold); }
+.account-note { color: #686b73; font-size: 11px; }
+.account-switch { border-color: #d0d2d8; color: #686b73; font-size: 12px; }
+.account-switch button { color: #bf4b0c; font-size: 12px; }
+.profile-save-button { padding: 13px; background: var(--gold); color: #17181c; font: 900 12px var(--sans); }
+.profile-save-button:hover { background: var(--gold-light); transform: translateY(-2px); }
+.logout-button { color: #b5480a; font-size: 11px; font-weight: 900; }
+.button:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #ff9a3d; outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .site-header { padding-inline: 5%; }
+  .main-nav { gap: 17px; }
+  .connect-strip { padding-inline: 7%; }
+  .world-card { padding: 15px; }
+}
+@media (max-width: 650px) {
+  .topline { padding-inline: 5%; font-size: 7px; }
+  .site-header { height: 76px; }
+  .main-nav { top: 76px; background: #17181c; }
+  .hero { height: 630px; background-position: 58% center; }
+  .hero-content { margin: 0; padding-inline: 7%; }
+  .hero h1 { font-size: clamp(32px, 9vw, 43px); }
+  .hero-copy { font-size: 13px; }
+  .hero-actions { gap: 16px; }
+  .connect-strip { padding-inline: 7%; }
+  .section h2 { font-size: 23px; }
+  .news-card { border-radius: 15px; }
+  .world-intro h2 { font-size: 30px; }
+  .wiki-banner { border-radius: 18px; }
+  .community-section h2 { font-size: 20px; }
+  .community-actions { gap: 10px; }
+  .account-cta { padding: 10px 9px; font-size: 8px; }
+}

@@ -22,7 +22,6 @@ const sessionSecret = configuredSessionSecret.length >= 32 && !configuredSession
 if (production && !baseUrl.startsWith('https://')) throw new Error('PUBLIC_BASE_URL must use HTTPS in production.');
 const providers = {
   google: { id: process.env.GOOGLE_CLIENT_ID, secret: process.env.GOOGLE_CLIENT_SECRET, authorize: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token' },
-  microsoft: { id: process.env.MICROSOFT_CLIENT_ID, secret: process.env.MICROSOFT_CLIENT_SECRET, authorize: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token' },
   discord: { id: process.env.DISCORD_CLIENT_ID, secret: process.env.DISCORD_CLIENT_SECRET, authorize: 'https://discord.com/oauth2/authorize', token: 'https://discord.com/api/oauth2/token' }
 };
 
@@ -89,12 +88,6 @@ async function providerIdentity(provider, code, redirectUri) {
     const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${token.access_token}` } });
     identity = await response.json();
     if (!response.ok || !identity.sub || !identity.email_verified) throw new Error('Google no devolvió un correo verificado.');
-  } else if (provider === 'microsoft') {
-    const response = await fetch('https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName', { headers: { Authorization: `Bearer ${token.access_token}` } });
-    identity = await response.json();
-    if (!response.ok || !identity.id) throw new Error('Microsoft no devolvió un perfil válido.');
-    identity.sub = identity.id;
-    identity.email = identity.mail || identity.userPrincipalName || null;
   } else {
     const response = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token.access_token}` } });
     identity = await response.json();
@@ -107,7 +100,7 @@ async function providerIdentity(provider, code, redirectUri) {
 }
 
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
-const publicFiles = new Set(['index.html', 'styles.css', 'account.css', 'modes.css', 'branding.css', 'logout.css', 'script.js']);
+const publicFiles = new Set(['index.html', 'styles.css', 'account.css', 'modes.css', 'branding.css', 'logout.css', 'theme.css', 'script.js']);
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, baseUrl);
   res.setHeader('X-Frame-Options', 'DENY');
@@ -142,8 +135,8 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/auth/logout' && req.method === 'POST') {
       return send(res, 200, { ok: true }, { 'Set-Cookie': `ctg_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${production ? '; Secure' : ''}` });
     }
-    const authMatch = url.pathname.match(/^\/auth\/(google|microsoft|discord)$/);
-    const callbackMatch = url.pathname.match(/^\/auth\/(google|microsoft|discord)\/callback$/);
+    const authMatch = url.pathname.match(/^\/auth\/(google|discord)$/);
+    const callbackMatch = url.pathname.match(/^\/auth\/(google|discord)\/callback$/);
     if (authMatch && req.method === 'GET') {
       const provider = authMatch[1];
       const config = providers[provider];
@@ -152,7 +145,7 @@ const server = createServer(async (req, res) => {
       const stateCookie = `${state}.${sign(`${provider}:${state}`)}`;
       const callback = `${baseUrl}/auth/${provider}/callback`;
       const authorize = new URL(config.authorize);
-      authorize.search = new URLSearchParams({ client_id: config.id, redirect_uri: callback, response_type: 'code', scope: provider === 'google' ? 'openid email profile' : provider === 'microsoft' ? 'openid profile email User.Read' : 'identify email', state, ...(provider === 'discord' ? { prompt: 'consent' } : {}) }).toString();
+      authorize.search = new URLSearchParams({ client_id: config.id, redirect_uri: callback, response_type: 'code', scope: provider === 'google' ? 'openid email profile' : 'identify email', state, ...(provider === 'discord' ? { prompt: 'consent' } : {}) }).toString();
       return redirect(res, authorize.toString(), [`ctg_oauth_${provider}=${encodeURIComponent(stateCookie)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${production ? '; Secure' : ''}`]);
     }
     if (callbackMatch && req.method === 'GET') {

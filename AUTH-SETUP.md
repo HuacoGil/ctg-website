@@ -1,6 +1,6 @@
 # Cuenta CTG y proveedores de acceso
 
-La web usa OAuth con Google, Microsoft y Discord. No recibe ni guarda contraseñas de esos servicios: cada proveedor autentica al usuario y CTG conserva el identificador del proveedor, el correo disponible y el perfil de Minecraft.
+La web usa OAuth con Google y Discord. No recibe ni guarda contraseñas de esos servicios: cada proveedor autentica al usuario y CTG conserva el identificador del proveedor, el correo disponible y el perfil de Minecraft.
 
 ## Configuración
 
@@ -24,9 +24,8 @@ El Worker de producción usa `worker.mjs`, los archivos del sitio están en `pub
 3. Conecta el repositorio `HuacoGil/ctg-website` en **Workers & Pages → Create application → GitHub** y despliega el Worker. Cloudflare le asignará una URL HTTPS en `workers.dev`; no hace falta comprar un dominio para empezar.
 4. Con esa URL, registra estas rutas de retorno en los proveedores:
    - `https://<worker>.<subdominio>.workers.dev/auth/google/callback`
-   - `https://<worker>.<subdominio>.workers.dev/auth/microsoft/callback`
    - `https://<worker>.<subdominio>.workers.dev/auth/discord/callback`
-5. En **Worker → Settings → Variables and Secrets**, agrega `SESSION_SECRET`, `ADMIN_EMAILS` y las variables de cada proveedor (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`). Guarda los secretos en Cloudflare, nunca en GitHub ni en el chat.
+5. En **Worker → Settings → Variables and Secrets**, agrega `SESSION_SECRET`, `ADMIN_EMAILS` y las variables de cada proveedor (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`). Guarda los secretos en Cloudflare, nunca en GitHub ni en el chat.
 6. Registra el correo OAuth del administrador en `ADMIN_EMAILS` y vuelve a desplegar.
 
 La primera autenticación OAuth crea la cuenta y las siguientes inician sesión. La contraseña se gestiona en el proveedor elegido; CTG no la recibe ni la almacena. El cambio de contraseña no tiene una pantalla propia en esta web.
