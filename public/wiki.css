@@ -54,5 +54,20 @@
 .wiki-table span, .wiki-table b { padding: 9px 13px; border-bottom: 1px solid #e5e6e9; color: #51535b; font-size: 12px; }
 .wiki-footer { display: flex; justify-content: space-between; gap: 15px; padding: 16px 4px; color: #777a82; font-size: 9px; font-weight: 900; letter-spacing: .08em; }
 .wiki-footer a { color: #ad450b; text-decoration: none; letter-spacing: 0; }
+.wiki-section ol { padding-left: 21px; }
+.wiki-section ol li { padding: 3px 0; color: #555861; font-size: 14px; line-height: 1.75; }
+.class-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.class-card { align-self: start; overflow: hidden; border: 1px solid #e0e1e5; border-radius: 12px; background: #fafafa; }
+.class-card summary { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 13px 15px; cursor: pointer; list-style: none; }
+.class-card summary::-webkit-details-marker { display: none; }
+.class-card summary::after { content: '+'; grid-column: 2; grid-row: 1 / span 3; align-self: center; color: #c54c0a; font-size: 20px; font-weight: 900; }
+.class-card[open] summary::after { content: '-'; }
+.class-card summary span { color: #c54c0a; font-size: 9px; font-weight: 1000; letter-spacing: .1em; text-transform: uppercase; }
+.class-card summary strong { color: #202126; font: 400 14px 'Bungee', Impact, sans-serif; }
+.class-card summary small { color: #71747d; font-size: 10px; text-transform: capitalize; }
+.class-card p { margin: 0; padding: 0 15px 8px; font-size: 11px !important; line-height: 1.6 !important; }
+.class-card ul { margin: 0; padding: 0 15px 13px 31px; }
+.class-card li { padding: 3px 0; font-size: 11px !important; line-height: 1.6 !important; }
+.class-card li b, .class-card p b { color: #34363c; }
 @media (max-width: 760px) { .wiki-header { flex-wrap: wrap; padding-inline: 5%; } .wiki-header nav { order: 3; width: 100%; justify-content: center; gap: 18px; padding: 7px 0; } .wiki-hero { padding: 52px 7% 42px; } .wiki-layout { grid-template-columns: 1fr; gap: 17px; margin-top: 20px; } .wiki-sidebar { position: static; } .wiki-sidebar nav { grid-template-columns: repeat(2, minmax(0,1fr)); } .wiki-sidebar-note { display: none; } }
-@media (max-width: 520px) { .wiki-home { padding: 8px 10px; font-size: 10px; } .wiki-header nav { gap: 14px; } .wiki-header nav a { font-size: 10px; } .wiki-cards, .wiki-facts { grid-template-columns: 1fr; } .wiki-cards>div { min-height: 0; } .wiki-section { padding: 23px 19px; } .wiki-facts.compact>div { grid-template-columns: 1fr; gap: 4px; } .wiki-footer { flex-direction: column; } }
+@media (max-width: 520px) { .wiki-home { padding: 8px 10px; font-size: 10px; } .wiki-header nav { gap: 14px; } .wiki-header nav a { font-size: 10px; } .wiki-cards, .wiki-facts, .class-catalog { grid-template-columns: 1fr; } .wiki-cards>div { min-height: 0; } .wiki-section { padding: 23px 19px; } .wiki-facts.compact>div { grid-template-columns: 1fr; gap: 4px; } .wiki-footer { flex-direction: column; } }
