@@ -267,8 +267,9 @@ newsForm?.addEventListener('submit', async (event) => {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudo guardar la noticia.');
-    newsNote.textContent = newsEditingId ? 'Cambios guardados.' : 'Noticia publicada.';
+    const successMessage = newsEditingId ? 'Cambios guardados.' : 'Noticia publicada.';
     cancelNewsEdit();
+    newsNote.textContent = successMessage;
     await Promise.all([loadNews(), loadAdminNews()]);
   } catch (error) { newsNote.textContent = error.message; }
   finally { button.disabled = false; }
