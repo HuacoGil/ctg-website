@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171713">
+  <meta name="description" content="CTG — Crónicas, reinos y aventuras. Portal oficial del servidor.">
+  <title>CTG — Crónicas de un reino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="modes.css">
+  <link rel="stylesheet" href="branding.css">
+  <link rel="stylesheet" href="logout.css">
+</head>
+<body>
+  <div class="topline"><span>UN MUNDO FORJADO POR SUS REINOS</span><span>EDICIÓN DE SUPERVIVENCIA</span></div>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="CTG inicio"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>CRÓNICAS DEL REINO</small></span></a>
+    <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#noticias">Noticias</a><a href="#modalidades">Modalidades</a><a href="#wiki">Wiki</a><a href="#comunidad">Comunidad</a>
+    </nav>
+    <div class="header-actions"><button class="account-cta" id="open-account" type="button">Mi cuenta <span>♙</span></button><a class="header-cta" href="#conectar">Jugar ahora <span>↗</span></a></div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-shade"></div><div class="hero-content">
+        <p class="eyebrow"><i></i> TU HISTORIA COMIENZA AQUÍ <i></i></p>
+        <h1>Forja tu reino.<br><em>Escribe tu leyenda.</em></h1>
+        <p class="hero-copy">Explora tierras antiguas, reúne aliados y levanta un reino que resista el paso del tiempo.</p>
+        <div class="hero-actions"><a class="button button-gold" href="#modalidades">Explorar el mundo <span>→</span></a><a class="text-link" href="#wiki">Consultar la wiki <span>↗</span></a></div>
+        <div class="hero-status"><span class="status-dot"></span> SUPERVIVENCIA <b>·</b> REINOS <b>·</b> AVENTURA</div>
+      </div>
+      <div class="hero-caption"><span>CLISORAM</span><span>TIERRAS DEL SOBREMUNDO</span></div>
+      <a class="scroll-cue" href="#noticias">↓ <span>DESCUBRIR</span></a>
+    </section>
+
+    <section class="connect-strip" id="conectar"><div class="connect-label"><span class="live-dot"></span><span>EL REINO TE ESPERA</span></div><div class="server-address"><small>IP DEL SERVIDOR</small><strong id="server-ip">IP pendiente de confirmar</strong></div><button class="copy-button" id="copy-ip" disabled>Copiar IP <span>⧉</span></button><div class="connect-note">Java Edition <span>·</span> Información de conexión próximamente</div></section>
+
+    <section class="section news-section" id="noticias">
+      <div class="section-heading"><div><p class="eyebrow dark-eyebrow">DESDE LAS TIERRAS DE CTG</p><h2>Noticias del reino</h2></div><a class="arrow-link" href="#comunidad">Ver todas <span>↗</span></a></div>
+      <div class="news-grid">
+        <article class="news-card news-feature"><div class="news-art art-war"><span class="art-tag">CRÓNICAS</span><span class="art-symbol">⚔</span><span class="art-caption">LAS CRÓNICAS DE LOS REINOS</span></div><div class="news-body"><p class="card-meta">MUNDO CTG <span>·</span> PRÓXIMAMENTE</p><h3>Una nueva era está por comenzar</h3><p>Las noticias, anuncios y relatos del servidor se publicarán aquí.</p><a href="#comunidad" class="read-link">Leer noticia <span>→</span></a></div></article>
+        <article class="news-card"><div class="news-art art-forest"><span class="art-tag">AVENTURA</span><span class="art-symbol">✧</span><span class="art-caption">MÁS ALLÁ DE LAS MURALLAS</span></div><div class="news-body"><p class="card-meta">EXPLORACIÓN <span>·</span> GUÍA</p><h3>Un mundo por descubrir</h3><p>Conoce las tierras y aventuras disponibles para los viajeros.</p><a href="#wiki" class="read-link">Ir a la wiki <span>→</span></a></div></article>
+        <article class="news-card"><div class="news-art art-kingdom"><span class="art-tag">REINOS</span><span class="art-symbol">♜</span><span class="art-caption">EL PODER SE CONSTRUYE EN COMUNIDAD</span></div><div class="news-body"><p class="card-meta">COMUNIDAD <span>·</span> REINOS</p><h3>Tu reino, tu legado</h3><p>Reúne jugadores, administra recursos y compite por el dominio.</p><a href="#wiki" class="read-link">Conocer los reinos <span>→</span></a></div></article>
+      </div>
+    </section>
+
+    <section class="world-section" id="modalidades"><div class="world-inner"><div class="world-intro"><p class="eyebrow">ELIGE TU CAMINO</p><h2>Un mundo.<br><em>Muchas leyendas.</em></h2><p>Explora las modalidades y encuentra tu lugar en las tierras de CTG.</p><a class="text-link light-link" href="#wiki">Ver guías de juego <span>↗</span></a></div><div class="world-cards">
+  <a class="world-card mode-active" href="#wiki"><span class="world-number">01 / DISPONIBLE</span><span class="world-icon">♜</span><h3>Survival</h3><p>Reinos, exploración, economía y aventuras en un mundo persistente.</p><span class="mode-status">Disponible ahora</span></a>
+  <a class="world-card mode-soon" href="#modalidades"><span class="world-number">02 / PRÓXIMAMENTE</span><span class="world-icon">✧</span><h3>Sky Wars</h3><p>Combates en islas suspendidas.</p><span class="mode-status">En preparación</span></a>
+  <a class="world-card mode-soon" href="#modalidades"><span class="world-number">03 / PRÓXIMAMENTE</span><span class="world-icon">⚔</span><h3>Bed Wars</h3><p>Protege tu base y supera a los equipos rivales.</p><span class="mode-status">En preparación</span></a>
+  <a class="world-card mode-soon" href="#modalidades"><span class="world-number">04 / PRÓXIMAMENTE</span><span class="world-icon">♢</span><h3>Battlecraft</h3><p>Una nueva modalidad de combate llegará a CTG.</p><span class="mode-status">En preparación</span></a>
+  <a class="world-card mode-soon" href="#modalidades"><span class="world-number">05 / PRÓXIMAMENTE</span><span class="world-icon">✦</span><h3>CTG Games</h3><p>Minijuegos para competir con la comunidad.</p><span class="mode-status">En preparación</span></a>
+  <a class="world-card mode-soon" href="#modalidades"><span class="world-number">06 / PRÓXIMAMENTE</span><span class="world-icon">❖</span><h3>Hunger Games</h3><p>Sobrevive, busca recursos y lucha hasta el final.</p><span class="mode-status">En preparación</span></a>
+</div></div></div></section>
+
+    <section class="section wiki-section" id="wiki"><div class="wiki-banner"><div class="wiki-seal">✦</div><div class="wiki-copy"><p class="eyebrow dark-eyebrow">GUÍA DEL VIAJERO</p><h2>Todo lo que necesitas<br>para empezar.</h2><p>Reglas, sistemas, objetos y consejos reunidos en un solo lugar.</p></div><div class="wiki-links"><a href="#wiki">Primeros pasos <span>↗</span></a><a href="#wiki">Reinos y guerras <span>↗</span></a><a href="#wiki">Economía y mercaderes <span>↗</span></a><a href="#wiki">Dungeons y Preseas <span>↗</span></a><a href="#wiki">Razas y clases <span>↗</span></a></div><a class="button button-dark" href="#wiki">Abrir la wiki <span>→</span></a></div></section>
+
+    <section class="community-section" id="comunidad"><div><p class="eyebrow">NINGÚN REINO SE FORJA SOLO</p><h2>Encuentra a tu gente.</h2><p>Únete a la comunidad, conversa con otros jugadores y sigue las novedades.</p></div><div class="community-actions"><a class="button button-gold" href="#comunidad">Abrir el foro <span>↗</span></a><a class="button button-outline" href="#noticias">Ver noticias <span>→</span></a></div></section>
+
+    <section class="shop-strip"><span class="shop-icon">✧</span><div><small>OBJETOS Y APOYO AL SERVIDOR</small><strong>La tienda del reino llegará pronto</strong></div><a href="#tienda" id="tienda">Próximamente <span>↗</span></a></section>
+  </main>
+
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+    <button class="dialog-close" id="close-account" type="button" aria-label="Cerrar">×</button>
+    <div class="account-emblem">✦</div>
+    <p class="eyebrow dark-eyebrow">IDENTIDAD DEL VIAJERO</p>
+    <h2 id="account-title">Crea tu cuenta</h2>
+    <p class="account-intro">Vincula tu perfil con una cuenta y tu nombre de Minecraft para participar en el foro.</p>
+    <div class="provider-list">
+      <button type="button" class="provider-button" data-provider="Google"><span class="provider-icon">G</span> Continuar con Google</button>
+      <button type="button" class="provider-button" data-provider="Microsoft"><span class="provider-icon">▦</span> Continuar con Microsoft</button>
+      <button type="button" class="provider-button" data-provider="Discord"><span class="provider-icon">◉</span> Continuar con Discord</button>
+    </div>
+    <label class="minecraft-label" for="minecraft-name">Usuario de Minecraft</label>
+    <input id="minecraft-name" name="minecraft-name" maxlength="16" autocomplete="off" placeholder="Tu nombre dentro del servidor">
+    <button class="profile-save-button" id="save-minecraft" type="button" hidden>Guardar perfil</button>
+    <p class="account-note" id="account-note" aria-live="polite">Elige un proveedor para continuar con su inicio de sesión seguro.</p>
+    <button class="logout-button" id="logout-account" type="button" hidden>Cerrar sesión</button>
+    <div class="account-switch">¿Ya tienes una cuenta? <button id="switch-login" type="button">Iniciar sesión</button></div>
+  </dialog>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="#inicio"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>CRÓNICAS DEL REINO</small></span></a><p>Un mundo construido por quienes lo habitan.</p><div class="footer-links"><a href="#wiki">Wiki</a><a href="#comunidad">Comunidad</a><a href="#conectar">Conexión</a></div><small class="copyright">© CTG · PROYECTO EN CONSTRUCCIÓN</small></footer>
+  <script src="script.js"></script>
+</body>
+</html>
