@@ -177,7 +177,7 @@ async function loadNews() {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudieron cargar las noticias.');
     if (!payload.news.length) {
-      const empty = document.createElement('p'); empty.className = 'news-empty'; empty.textContent = 'Pronto compartiremos noticias de la network.';
+      const empty = document.createElement('p'); empty.className = 'news-empty'; empty.textContent = 'Aún no hay noticias publicadas.';
       newsFeed.replaceChildren(empty);
       return;
     }
