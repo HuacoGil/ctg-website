@@ -422,7 +422,8 @@ export default {
       headers.set('X-Frame-Options', 'DENY');
       headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
       return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-    } catch {
+    } catch (error) {
+      console.error(`[CTG Worker] ${url.pathname}: ${error instanceof Error ? error.message : String(error)}`);
       if (url.pathname.startsWith('/auth/')) return redirect('/?auth=failed');
       return json({ error: 'Ocurrió un error al procesar la solicitud.' }, 500);
     }
