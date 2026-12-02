@@ -1,5 +1,5 @@
 const textEncoder = new TextEncoder();
-const cookieNames = { session: 'ctg_session', google: 'ctg_oauth_google' };
+const cookieNames = { session: 'ctg_session', google: 'ctg_oauth_google', registration: 'ctg_oauth_registration' };
 const providers = {
   google: {
     idKey: 'GOOGLE_CLIENT_ID', secretKey: 'GOOGLE_CLIENT_SECRET',
@@ -115,8 +115,24 @@ async function providerIdentity(provider, code, request, env, verifier) {
   return { subject: String(profile.sub), email: profile.email || null, name: profile.name || 'Viajero' };
 }
 
+async function makeRegistrationTicket(provider, identity, env) {
+  const payload = toBase64Url(textEncoder.encode(JSON.stringify({ provider, ...identity, exp: Date.now() + 10 * 60 * 1000 })));
+  return `${payload}.${await hmac(`registration:${payload}`, env.SESSION_SECRET)}`;
+}
+
+async function readRegistrationTicket(request, env) {
+  const raw = cookies(request)[cookieNames.registration] || '';
+  const split = raw.lastIndexOf('.');
+  if (split < 1 || !env.SESSION_SECRET) return null;
+  const payload = raw.slice(0, split);
+  if (!constantTimeEqual(await hmac(`registration:${payload}`, env.SESSION_SECRET), raw.slice(split + 1))) return null;
+  try {
+    const ticket = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
+    return ticket.exp > Date.now() && providers[ticket.provider] && ticket.subject ? ticket : null;
+  } catch { return null; }
+}
+
 async function handleCallback(provider, request, env) {
-  const config = providers[provider];
   const url = new URL(request.url);
   const supplied = cookies(request)[cookieNames[provider]] || '';
   const parts = supplied.split('.');
@@ -127,19 +143,17 @@ async function handleCallback(provider, request, env) {
   if (url.searchParams.has('error') || parts.length !== 3 || !state || !verifier || !constantTimeEqual(parts[0], state) || !constantTimeEqual(signature, expected)) return redirect('/?auth=failed', [setCookie(cookieNames[provider], '', 0)]);
 
   const identity = await providerIdentity(provider, url.searchParams.get('code') || '', request, env, verifier);
-  const email = identity.email;
-  const role = adminRole(email, env);
-  const id = crypto.randomUUID();
-  await env.DB.prepare(`INSERT INTO accounts (id, provider, subject, email, name, role)
-    VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT(provider, subject) DO UPDATE SET email = excluded.email, name = excluded.name, role = excluded.role`)
-    .bind(id, provider, identity.subject, email, identity.name, role).run();
-  const account = await env.DB.prepare('SELECT id FROM accounts WHERE provider = ? AND subject = ?').bind(provider, identity.subject).first();
-  if (!account?.id) throw new Error('Could not save account');
+  const account = await env.DB.prepare('SELECT id, minecraft_username AS minecraftUsername FROM accounts WHERE provider = ? AND subject = ?').bind(provider, identity.subject).first();
+  if (!account?.id || !account.minecraftUsername) {
+    const ticket = await makeRegistrationTicket(provider, identity, env);
+    return redirect('/?auth=register', [setCookie(cookieNames.registration, ticket, 600), setCookie(cookieNames[provider], '', 0)]);
+  }
+
+  await env.DB.prepare('UPDATE accounts SET email = ?, name = ?, role = ? WHERE id = ?')
+    .bind(identity.email, identity.name, adminRole(identity.email, env), account.id).run();
   const session = await makeSession(account.id, env);
   return redirect('/?auth=success', [setCookie(cookieNames.session, session, 604800), setCookie(cookieNames[provider], '', 0)]);
 }
-
 async function getPublicUser(db, userId) {
   return db.prepare('SELECT id, name, email, provider, minecraft_username AS minecraftUsername, minecraft_verified AS minecraftVerified, role FROM accounts WHERE id = ?').bind(userId).first();
 }
@@ -246,6 +260,36 @@ async function handleApi(request, env, url) {
   }
   if (url.pathname === '/api/providers' && request.method === 'GET') {
     return json(Object.fromEntries(Object.entries(providers).map(([name, config]) => [name, Boolean(env[config.idKey] && env[config.secretKey] && env.SESSION_SECRET)])));
+  }
+  if (url.pathname === '/api/register' && request.method === 'POST') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const ticket = await readRegistrationTicket(request, env);
+    if (!ticket) return json({ error: 'La verificación de Google venció. Vuelve a empezar.' }, 401);
+    const payload = await readJson(request, 2_000);
+    if (payload.error) return json({ error: payload.error }, 400);
+    const username = String(payload.minecraftUsername || '').trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return json({ error: 'El nombre debe tener de 3 a 16 caracteres: letras, números o guion bajo.' }, 400);
+    const existing = await env.DB.prepare('SELECT id FROM accounts WHERE provider = ? AND subject = ?').bind(ticket.provider, ticket.subject).first();
+    const id = existing?.id || crypto.randomUUID();
+    try {
+      if (existing?.id) {
+        await env.DB.prepare('UPDATE accounts SET email = ?, name = ?, role = ?, minecraft_username = ?, minecraft_verified = 0 WHERE id = ?')
+          .bind(ticket.email, ticket.name, adminRole(ticket.email, env), username, id).run();
+      } else {
+        await env.DB.prepare('INSERT INTO accounts (id, provider, subject, email, name, role, minecraft_username, minecraft_verified) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
+          .bind(id, ticket.provider, ticket.subject, ticket.email, ticket.name, adminRole(ticket.email, env), username).run();
+      }
+    } catch (error) {
+      if (/unique|constraint/i.test(String(error?.message || ''))) return json({ error: 'Ese nombre de Minecraft ya está asociado a otra cuenta.' }, 409);
+      throw error;
+    }
+    const session = await makeSession(id, env);
+    const user = await getPublicUser(env.DB, id);
+    const response = json({ user, message: 'Cuenta creada. Tu usuario de Minecraft quedó guardado.' }, 201);
+    const headers = new Headers(response.headers);
+    headers.append('Set-Cookie', setCookie(cookieNames.session, session, 604800));
+    headers.append('Set-Cookie', setCookie(cookieNames.registration, '', 0));
+    return new Response(response.body, { status: response.status, headers });
   }
   if (url.pathname === '/api/me' && request.method === 'GET') {
     const session = await readSession(request, env);
