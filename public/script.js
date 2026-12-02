@@ -65,22 +65,26 @@ async function compressAvatar(file) {
   if (!file.type.startsWith('image/')) throw new Error('Elige una imagen JPG, PNG o WebP.');
   if (file.size > 12 * 1024 * 1024) throw new Error('La imagen original debe pesar menos de 12 MB.');
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext('2d', { alpha: false }).drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  for (const quality of [0.84, 0.76, 0.68, 0.6, 0.52]) {
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
-    if (blob && blob.size <= 145 * 1024) return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('No se pudo preparar la imagen.'));
-      reader.readAsDataURL(blob);
-    });
-  }
-  throw new Error('La imagen todavía pesa mucho. Prueba con otra foto.');
+  try {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { alpha: false });
+    for (const maxSide of [512, 448, 384, 320]) {
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.84, 0.76, 0.68, 0.6, 0.52]) {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+        if (blob && blob.size <= 145 * 1024) return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('No se pudo preparar la imagen.'));
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+    throw new Error('La imagen todavía pesa mucho. Prueba con otra foto.');
+  } finally { bitmap.close(); }
 }
 
 chooseAvatar.addEventListener('click', () => avatarFile.click());
