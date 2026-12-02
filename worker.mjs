@@ -184,6 +184,13 @@ function forumName(user) {
   return String(user.minecraftUsername || user.name || 'Jugador').slice(0, 32);
 }
 
+function limaDateKey(date = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
 async function handleApi(request, env, url) {
   if (url.pathname === '/api/news' && request.method === 'GET') {
     const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName, published_at AS publishedAt
@@ -281,7 +288,14 @@ async function handleApi(request, env, url) {
     const { results = [] } = await env.DB.prepare(`SELECT t.id, t.title, t.body, t.author_name AS authorName, t.created_at AS createdAt,
       (SELECT COUNT(*) FROM forum_posts p WHERE p.thread_id = t.id) AS replyCount
       FROM forum_threads t ORDER BY t.created_at DESC LIMIT 50`).all();
-    return json({ threads: results });
+    const user = await currentUser(request, env);
+    let canCreateThread = false;
+    if (user?.minecraftUsername) {
+      const today = limaDateKey();
+      const createdToday = await env.DB.prepare('SELECT id FROM forum_threads WHERE author_id = ? AND created_day = ? LIMIT 1').bind(user.id, today).first();
+      canCreateThread = !createdToday;
+    }
+    return json({ threads: results, canCreateThread });
   }
   if (url.pathname === '/api/forum/threads' && request.method === 'POST') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
@@ -294,9 +308,17 @@ async function handleApi(request, env, url) {
     const body = String(payload.body || '').trim();
     if (title.length < 5 || title.length > 100) return json({ error: 'El título debe tener entre 5 y 100 caracteres.' }, 400);
     if (body.length < 10 || body.length > 5_000) return json({ error: 'El mensaje debe tener entre 10 y 5.000 caracteres.' }, 400);
+    const createdDay = limaDateKey();
+    const alreadyPosted = await env.DB.prepare('SELECT id FROM forum_threads WHERE author_id = ? AND created_day = ? LIMIT 1').bind(user.id, createdDay).first();
+    if (alreadyPosted) return json({ error: 'Ya publicaste un tema hoy. Podrás crear otro después de medianoche (hora de Lima).' }, 429);
     const id = crypto.randomUUID();
-    await env.DB.prepare('INSERT INTO forum_threads (id, title, body, author_id, author_name) VALUES (?, ?, ?, ?, ?)')
-      .bind(id, title, body, user.id, forumName(user)).run();
+    try {
+      await env.DB.prepare('INSERT INTO forum_threads (id, title, body, author_id, author_name, created_day) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(id, title, body, user.id, forumName(user), createdDay).run();
+    } catch (error) {
+      if (/unique|constraint/i.test(String(error?.message || ''))) return json({ error: 'Ya publicaste un tema hoy. Podrás crear otro después de medianoche (hora de Lima).' }, 429);
+      throw error;
+    }
     return json({ ok: true, id }, 201);
   }
   const threadMatch = url.pathname.match(/^\/api\/forum\/threads\/([0-9a-f-]{36})$/i);

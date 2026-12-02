@@ -21,12 +21,12 @@
   </header>
   <main class="forum-shell">
     <section class="forum-hero">
-      <p class="eyebrow">PLAZA DE LA COMUNIDAD</p>
+      <p class="eyebrow">FORO DE CTG</p>
       <h1>Foro <em>CTG</em></h1>
-      <p>Pregunta, comparte tus ideas y conversa con otros jugadores de la network.</p>
+      <p>Dudas, sugerencias y temas de Survival: conversa aquí con otros jugadores de CTG.</p>
       <button class="button button-gold" id="open-composer" type="button">Crear tema <span>＋</span></button>
       <p class="forum-session" id="forum-session" aria-live="polite"></p>
-      <a class="forum-account-link" href="/?account=1">Iniciar sesión o abrir Mi cuenta</a>
+      <a class="forum-account-link" id="forum-account-link" href="/?account=1">Iniciar sesión para publicar</a>
     </section>
 
     <section class="forum-panel" id="thread-list-panel">
@@ -49,7 +49,7 @@
 
     <section class="forum-panel composer-panel" id="composer-panel" hidden>
       <button class="back-link" id="cancel-composer" type="button">← Cancelar</button>
-      <p class="eyebrow dark-eyebrow">NUEVO TEMA</p><h2>Abre la conversación</h2>
+      <p class="eyebrow dark-eyebrow">NUEVO TEMA</p><h2>Escribe un tema</h2>
       <form class="forum-form" id="thread-form">
         <label for="thread-title">Título</label><input id="thread-title" maxlength="100" minlength="5" placeholder="¿De qué quieres hablar?" required>
         <label for="thread-body">Mensaje</label><textarea id="thread-body" maxlength="5000" minlength="10" rows="7" placeholder="Comparte tu pregunta o idea con la comunidad…" required></textarea>
@@ -57,7 +57,7 @@
       </form>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="/"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a><p>Una comunidad. Muchas formas de jugar.</p><div class="footer-links"><a href="/wiki.html">Wiki</a><a href="/#noticias">Noticias</a><a href="/#tienda">Tienda</a></div><small class="copyright">© CTG NETWORK</small></footer>
+  <footer class="site-footer"><a class="brand footer-brand" href="/"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a><p>CTG Network · Minecraft</p><div class="footer-links"><a href="/wiki.html">Wiki</a><a href="/#noticias">Noticias</a><a href="/#tienda">Tienda</a></div><small class="copyright">© CTG NETWORK</small></footer>
   <script src="foro.js"></script>
 </body>
 </html>

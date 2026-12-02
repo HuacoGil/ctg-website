@@ -6,6 +6,7 @@ const composerPanel = $('#composer-panel');
 const forumMessage = $('#forum-message');
 let currentUser = null;
 let activeThreadId = null;
+let canCreateThread = false;
 
 function dateLabel(value) {
   const date = new Date(`${String(value || '').replace(' ', 'T')}Z`);
@@ -17,10 +18,25 @@ function setMessage(element, message, type = '') {
   element.className = `form-note${type ? ` ${type}` : ''}`;
 }
 
-function gateMessage() {
-  if (!currentUser) return 'Inicia sesión con Google y guarda tu usuario de Minecraft para publicar.';
-  if (!currentUser.minecraftUsername) return 'Guarda tu usuario de Minecraft en tu perfil para publicar.';
-  return `Conectado como ${currentUser.minecraftUsername}.`;
+function updateForumIdentity() {
+  const link = $('#forum-account-link');
+  if (!currentUser) {
+    $('#forum-session').textContent = 'Inicia sesión con Google para crear temas y responder.';
+    link.textContent = 'Iniciar sesión para publicar';
+    return;
+  }
+  if (!currentUser.minecraftUsername) {
+    $('#forum-session').textContent = 'Completa tu perfil con tu nombre de Minecraft para participar.';
+    link.textContent = 'Completar mi cuenta';
+    return;
+  }
+  if (!canCreateThread) {
+    $('#forum-session').textContent = `Ya publicaste un tema hoy, ${currentUser.minecraftUsername}. Podrás crear otro después de medianoche (hora de Lima).`;
+    link.textContent = `Mi cuenta · ${currentUser.minecraftUsername}`;
+    return;
+  }
+  $('#forum-session').textContent = `Sesión iniciada como ${currentUser.minecraftUsername}. Puedes crear un tema al día.`;
+  link.textContent = `Mi cuenta · ${currentUser.minecraftUsername}`;
 }
 
 function makeThreadCard(thread) {
@@ -46,17 +62,21 @@ function makeThreadCard(thread) {
 }
 
 async function loadThreads() {
-  forumMessage.textContent = 'Cargando conversaciones…';
+  forumMessage.textContent = 'Cargando temas…';
   threadList.replaceChildren();
   try {
     const response = await fetch('/api/forum/threads', { cache: 'no-store' });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudieron cargar los temas.');
     if (!payload.threads.length) {
-      forumMessage.textContent = 'Todavía no hay temas. Abre la primera conversación de CTG.';
+      forumMessage.textContent = 'Aún no hay temas publicados.';
       return;
     }
     forumMessage.textContent = '';
+    canCreateThread = Boolean(payload.canCreateThread);
+    updateForumIdentity();
+    $('#open-composer').disabled = Boolean(currentUser?.minecraftUsername) && !canCreateThread;
+    $('#open-composer').textContent = canCreateThread || !currentUser?.minecraftUsername ? 'Crear tema ＋' : 'Ya publicaste hoy';
     threadList.append(...payload.threads.map(makeThreadCard));
   } catch (error) { forumMessage.textContent = error.message; }
 }
@@ -108,8 +128,11 @@ async function openThread(id) {
 
 $('#open-composer').addEventListener('click', () => {
   if (!currentUser?.minecraftUsername) {
-    $('#forum-session').textContent = gateMessage();
     location.href = '/?account=1';
+    return;
+  }
+  if (!canCreateThread) {
+    updateForumIdentity();
     return;
   }
   threadListPanel.hidden = true;
@@ -129,7 +152,17 @@ $('#thread-form').addEventListener('submit', async (event) => {
   try {
     const response = await fetch('/api/forum/threads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: $('#thread-title').value, body: $('#thread-body').value }) });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || 'No se pudo publicar el tema.');
+    if (!response.ok) {
+      if (response.status === 429) {
+        canCreateThread = false;
+        updateForumIdentity();
+        $('#open-composer').disabled = true;
+        $('#open-composer').textContent = 'Ya publicaste hoy';
+      }
+      throw new Error(payload.error || 'No se pudo publicar el tema.');
+    }
+    canCreateThread = false;
+    updateForumIdentity();
     event.currentTarget.reset();
     setMessage($('#thread-note'), 'Tema publicado.', 'success');
     await loadThreads();
@@ -157,6 +190,5 @@ $('#reply-form').addEventListener('submit', async (event) => {
 
 fetch('/api/me', { cache: 'no-store' }).then((response) => response.json()).then(({ user }) => {
   currentUser = user;
-  $('#forum-session').textContent = gateMessage();
   loadThreads();
-}).catch(() => { $('#forum-session').textContent = 'No se pudo consultar tu cuenta.'; loadThreads(); });
+}).catch(() => { currentUser = null; updateForumIdentity(); loadThreads(); });
