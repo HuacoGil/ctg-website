@@ -22,7 +22,7 @@
     <a class="brand" href="#inicio" aria-label="CTG inicio"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a>
     <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
     <nav class="main-nav" aria-label="Navegación principal">
-      <a href="#noticias">Noticias</a><a href="#modalidades">Modalidades</a><a href="/wiki.html">Wiki</a><a href="#comunidad">Comunidad</a><a href="#tienda">Tienda</a>
+      <a href="#noticias">Noticias</a><a href="#modalidades">Modalidades</a><a href="/wiki.html">Wiki</a><a href="/foro.html">Foro</a><a href="#comunidad">Comunidad</a><a href="#tienda">Tienda</a>
     </nav>
     <div class="header-actions"><button class="account-cta" id="open-account" type="button">Mi cuenta <span>♙</span></button><a class="header-cta" href="#conectar">Jugar ahora <span>↗</span></a></div>
   </header>
@@ -44,11 +44,18 @@
 
     <section class="section news-section" id="noticias">
       <div class="section-heading"><div><p class="eyebrow dark-eyebrow">NOVEDADES DE CTG NETWORK</p><h2>Noticias de la network</h2></div><a class="arrow-link" href="#comunidad">Ver todas <span>↗</span></a></div>
-      <div class="news-grid">
-        <article class="news-card news-feature"><div class="news-art art-war"><span class="art-tag">CRÓNICAS</span><span class="art-symbol">⚔</span><span class="art-caption">LAS CRÓNICAS DE LOS REINOS</span></div><div class="news-body"><p class="card-meta">MUNDO CTG <span>·</span> PRÓXIMAMENTE</p><h3>Una nueva era está por comenzar</h3><p>Las noticias, anuncios y relatos del servidor se publicarán aquí.</p><a href="#comunidad" class="read-link">Leer noticia <span>→</span></a></div></article>
-        <article class="news-card"><div class="news-art art-forest"><span class="art-tag">AVENTURA</span><span class="art-symbol">✧</span><span class="art-caption">MÁS ALLÁ DE LAS MURALLAS</span></div><div class="news-body"><p class="card-meta">EXPLORACIÓN <span>·</span> GUÍA</p><h3>Un mundo por descubrir</h3><p>Conoce las tierras y aventuras disponibles para los viajeros.</p><a href="/wiki.html" class="read-link">Ir a la wiki <span>→</span></a></div></article>
-        <article class="news-card"><div class="news-art art-kingdom"><span class="art-tag">REINOS</span><span class="art-symbol">♜</span><span class="art-caption">EL PODER SE CONSTRUYE EN COMUNIDAD</span></div><div class="news-body"><p class="card-meta">COMUNIDAD <span>·</span> REINOS</p><h3>Tu reino, tu legado</h3><p>Reúne jugadores, administra recursos y compite por el dominio.</p><a href="/wiki.html" class="read-link">Conocer los reinos <span>→</span></a></div></article>
+      <div class="admin-news-editor" id="admin-news-editor" hidden>
+        <p class="eyebrow dark-eyebrow">PANEL DE ADMINISTRACIÓN</p><h3>Publicar noticia</h3>
+        <form id="news-form" class="news-form">
+          <label for="news-title">Título</label><input id="news-title" maxlength="100" minlength="5" required>
+          <label for="news-category">Categoría</label><select id="news-category"><option>Aviso</option><option>Eventos</option><option>Modalidades</option><option>Comunidad</option></select>
+          <label for="news-excerpt">Resumen</label><input id="news-excerpt" maxlength="240" minlength="10" required>
+          <label for="news-body">Contenido</label><textarea id="news-body" rows="6" maxlength="5000" minlength="20" required></textarea>
+          <div class="news-form-footer"><p id="news-note" aria-live="polite"></p><button class="button button-dark" type="submit">Publicar noticia <span>→</span></button></div>
+        </form>
       </div>
+      <div class="news-grid" id="news-feed" aria-live="polite"><p class="news-loading">Cargando noticias…</p></div>
+
     </section>
 
     <section class="world-section" id="modalidades"><div class="world-inner"><div class="world-intro"><p class="eyebrow">ELIGE TU MODALIDAD</p><h2>Un servidor.<br><em>Muchas formas de jugar.</em></h2><p>Encuentra tu estilo, explora las modalidades de CTG y juega con la comunidad.</p><a class="text-link light-link" href="/wiki.html">Ver guías de CTG <span>↗</span></a></div><div class="world-cards">
@@ -63,7 +70,7 @@
     <section class="section wiki-section" id="wiki"><div class="wiki-banner"><div class="wiki-seal">✦</div><div class="wiki-copy"><p class="eyebrow dark-eyebrow">WIKI DE SURVIVAL</p><h2>Survival, explicado<br>paso a paso.</h2><p>Dimensiones, reinos, economía y progresión en una guía.</p></div><div class="wiki-links"><a href="/wiki.html#primeros-pasos">Primeros pasos <span>↗</span></a><a href="/wiki.html#reinos">Reinos y guerras <span>↗</span></a><a href="/wiki.html#economia">Economía y mercaderes <span>↗</span></a><a href="/wiki.html#jefes">Dungeons y Preseas <span>↗</span></a><a href="/wiki.html#razas">Razas y clases <span>↗</span></a></div><a class="button button-dark" href="/wiki.html">Abrir la wiki <span>→</span></a></div></section>
 
     <section class="network-actions" aria-label="Comunidad y tienda">
-      <article class="community-section" id="comunidad"><p class="eyebrow">JUEGA EN COMPAÑÍA</p><h2>Encuentra a tu gente.</h2><p>Únete a la comunidad, conversa con otros jugadores y entérate de lo que pasa en CTG.</p><div class="community-actions"><a class="button button-gold" href="https://discord.gg/9mvawQ7q24" target="_blank" rel="noopener noreferrer">Entrar al Discord <span>↗</span></a><a class="button button-outline" href="#noticias">Ver noticias <span>→</span></a></div></article>
+      <article class="community-section" id="comunidad"><p class="eyebrow">JUEGA EN COMPAÑÍA</p><h2>Encuentra a tu gente.</h2><p>Únete a la comunidad, conversa con otros jugadores y entérate de lo que pasa en CTG.</p><div class="community-actions"><a class="button button-gold" href="https://discord.gg/9mvawQ7q24" target="_blank" rel="noopener noreferrer">Entrar al Discord <span>↗</span></a><a class="button button-outline" href="#noticias">Ver noticias <span>→</span></a><a class="button button-outline" href="/foro.html">Ir al foro <span>↗</span></a></div></article>
       <article class="store-section" id="tienda"><span class="store-badge">TIENDA OFICIAL</span><p class="eyebrow">TIENDA OFICIAL</p><h2>La tienda de CTG.</h2><p>Visita la tienda oficial de la network para ver los productos disponibles.</p><a class="button store-button" href="https://ctgnetwork.tebex.store" target="_blank" rel="noopener noreferrer">Visitar tienda <span>↗</span></a></article>
     </section>
   </main>
