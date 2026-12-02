@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17181c">
+  <meta name="description" content="Foro de la comunidad CTG Network.">
+  <title>Foro · CTG Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="foro.css">
+</head>
+<body class="forum-page">
+  <header class="wiki-header">
+    <a class="wiki-brand" href="/"><img src="assets/ctg_server_logo.png" alt="CTG Network"><span>CTG <small>COMUNIDAD</small></span></a>
+    <nav aria-label="Navegación principal"><a href="/#noticias">Noticias</a><a href="/wiki.html">Wiki</a><a href="/#modalidades">Modalidades</a><a href="/#tienda">Tienda</a></nav>
+    <a class="wiki-home" href="/">Volver a CTG <span>↗</span></a>
+  </header>
+  <main class="forum-shell">
+    <section class="forum-hero">
+      <p class="eyebrow">PLAZA DE LA COMUNIDAD</p>
+      <h1>Foro <em>CTG</em></h1>
+      <p>Pregunta, comparte tus ideas y conversa con otros jugadores de la network.</p>
+      <button class="button button-gold" id="open-composer" type="button">Crear tema <span>＋</span></button>
+      <p class="forum-session" id="forum-session" aria-live="polite"></p>
+      <a class="forum-account-link" href="/?account=1">Iniciar sesión o abrir Mi cuenta</a>
+    </section>
+
+    <section class="forum-panel" id="thread-list-panel">
+      <div class="forum-heading"><div><p class="eyebrow dark-eyebrow">CONVERSACIONES</p><h2>Temas recientes</h2></div><button class="forum-refresh" id="refresh-threads" type="button">Actualizar ↻</button></div>
+      <p class="forum-message" id="forum-message" aria-live="polite"></p>
+      <div class="thread-list" id="thread-list"></div>
+    </section>
+
+    <section class="forum-panel topic-panel" id="topic-panel" hidden>
+      <button class="back-link" id="back-to-threads" type="button">← Volver a temas</button>
+      <article id="topic-content"></article>
+      <div class="reply-list" id="reply-list"></div>
+      <p class="reply-gate" id="reply-gate" hidden></p>
+      <form class="forum-form reply-form" id="reply-form" hidden>
+        <label for="reply-body">Tu respuesta</label>
+        <textarea id="reply-body" maxlength="3000" rows="4" placeholder="Escribe una respuesta respetuosa…" required></textarea>
+        <div class="form-footer"><p class="form-note" id="reply-note" aria-live="polite"></p><button class="button button-gold" type="submit">Responder <span>→</span></button></div>
+      </form>
+    </section>
+
+    <section class="forum-panel composer-panel" id="composer-panel" hidden>
+      <button class="back-link" id="cancel-composer" type="button">← Cancelar</button>
+      <p class="eyebrow dark-eyebrow">NUEVO TEMA</p><h2>Abre la conversación</h2>
+      <form class="forum-form" id="thread-form">
+        <label for="thread-title">Título</label><input id="thread-title" maxlength="100" minlength="5" placeholder="¿De qué quieres hablar?" required>
+        <label for="thread-body">Mensaje</label><textarea id="thread-body" maxlength="5000" minlength="10" rows="7" placeholder="Comparte tu pregunta o idea con la comunidad…" required></textarea>
+        <div class="form-footer"><p class="form-note" id="thread-note" aria-live="polite"></p><button class="button button-gold" type="submit">Publicar tema <span>→</span></button></div>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand footer-brand" href="/"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a><p>Una comunidad. Muchas formas de jugar.</p><div class="footer-links"><a href="/wiki.html">Wiki</a><a href="/#noticias">Noticias</a><a href="/#tienda">Tienda</a></div><small class="copyright">© CTG NETWORK</small></footer>
+  <script src="foro.js"></script>
+</body>
+</html>
