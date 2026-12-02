@@ -14,3 +14,8 @@ const observer = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '-15% 0px -70% 0px' });
 sections.forEach((section) => observer.observe(section));
+
+fetch('/api/me', { cache: 'no-store' }).then((response) => response.json()).then(({ user }) => {
+  const adminLink = document.querySelector('#wiki-news-admin');
+  if (adminLink && user?.role === 'admin') adminLink.hidden = false;
+}).catch(() => {});
