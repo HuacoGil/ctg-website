@@ -144,7 +144,105 @@ async function getPublicUser(db, userId) {
   return db.prepare('SELECT id, name, email, provider, minecraft_username AS minecraftUsername, minecraft_verified AS minecraftVerified, role FROM accounts WHERE id = ?').bind(userId).first();
 }
 
+const newsCategories = new Set(['Aviso', 'Eventos', 'Modalidades', 'Comunidad']);
+const forumIdPattern = /^[0-9a-f-]{36}$/i;
+
+function sameOrigin(request) {
+  const origin = request.headers.get('Origin');
+  return !origin || origin === new URL(request.url).origin;
+}
+
+async function readJson(request, maxBytes = 8_000) {
+  const raw = await request.text();
+  if (textEncoder.encode(raw).length > maxBytes) return { error: 'El contenido supera el límite permitido.' };
+  try { return JSON.parse(raw); } catch { return { error: 'La solicitud no contiene JSON válido.' }; }
+}
+
+async function currentUser(request, env) {
+  const session = await readSession(request, env);
+  return session ? getPublicUser(env.DB, session.sub) : null;
+}
+
+function forumName(user) {
+  return String(user.minecraftUsername || user.name || 'Jugador').slice(0, 32);
+}
+
 async function handleApi(request, env, url) {
+  if (url.pathname === '/api/news' && request.method === 'GET') {
+    const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, body, author_name AS authorName, published_at AS publishedAt
+      FROM news_posts ORDER BY published_at DESC LIMIT 30`).all();
+    return json({ news: results });
+  }
+  if (url.pathname === '/api/admin/news' && request.method === 'POST') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden publicar noticias.' }, 403);
+    const payload = await readJson(request, 7_000);
+    if (payload.error) return json({ error: payload.error }, 400);
+    const title = String(payload.title || '').trim();
+    const category = String(payload.category || '').trim();
+    const excerpt = String(payload.excerpt || '').trim();
+    const body = String(payload.body || '').trim();
+    if (title.length < 5 || title.length > 100) return json({ error: 'El título debe tener entre 5 y 100 caracteres.' }, 400);
+    if (!newsCategories.has(category)) return json({ error: 'Elige una categoría válida.' }, 400);
+    if (excerpt.length < 10 || excerpt.length > 240) return json({ error: 'El resumen debe tener entre 10 y 240 caracteres.' }, 400);
+    if (body.length < 20 || body.length > 5_000) return json({ error: 'La noticia debe tener entre 20 y 5.000 caracteres.' }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare(`INSERT INTO news_posts (id, title, category, excerpt, body, author_id, author_name)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(id, title, category, excerpt, body, user.id, forumName(user)).run();
+    return json({ ok: true, id }, 201);
+  }
+  if (url.pathname === '/api/forum/threads' && request.method === 'GET') {
+    const { results = [] } = await env.DB.prepare(`SELECT t.id, t.title, t.body, t.author_name AS authorName, t.created_at AS createdAt,
+      (SELECT COUNT(*) FROM forum_posts p WHERE p.thread_id = t.id) AS replyCount
+      FROM forum_threads t ORDER BY t.created_at DESC LIMIT 50`).all();
+    return json({ threads: results });
+  }
+  if (url.pathname === '/api/forum/threads' && request.method === 'POST') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para participar en el foro.' }, 401);
+    if (!user.minecraftUsername) return json({ error: 'Guarda primero tu usuario de Minecraft en Mi cuenta.' }, 403);
+    const payload = await readJson(request, 6_000);
+    if (payload.error) return json({ error: payload.error }, 400);
+    const title = String(payload.title || '').trim();
+    const body = String(payload.body || '').trim();
+    if (title.length < 5 || title.length > 100) return json({ error: 'El título debe tener entre 5 y 100 caracteres.' }, 400);
+    if (body.length < 10 || body.length > 5_000) return json({ error: 'El mensaje debe tener entre 10 y 5.000 caracteres.' }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare('INSERT INTO forum_threads (id, title, body, author_id, author_name) VALUES (?, ?, ?, ?, ?)')
+      .bind(id, title, body, user.id, forumName(user)).run();
+    return json({ ok: true, id }, 201);
+  }
+  const threadMatch = url.pathname.match(/^\/api\/forum\/threads\/([0-9a-f-]{36})$/i);
+  if (threadMatch && request.method === 'GET') {
+    const id = threadMatch[1];
+    const thread = await env.DB.prepare(`SELECT id, title, body, author_name AS authorName, created_at AS createdAt
+      FROM forum_threads WHERE id = ?`).bind(id).first();
+    if (!thread) return json({ error: 'No se encontró ese tema.' }, 404);
+    const { results = [] } = await env.DB.prepare(`SELECT id, body, author_name AS authorName, created_at AS createdAt
+      FROM forum_posts WHERE thread_id = ? ORDER BY created_at ASC LIMIT 200`).bind(id).all();
+    return json({ thread, posts: results });
+  }
+  const replyMatch = url.pathname.match(/^\/api\/forum\/threads\/([0-9a-f-]{36})\/posts$/i);
+  if (replyMatch && request.method === 'POST') {
+    if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Inicia sesión para responder.' }, 401);
+    if (!user.minecraftUsername) return json({ error: 'Guarda primero tu usuario de Minecraft en Mi cuenta.' }, 403);
+    const threadId = replyMatch[1];
+    const exists = await env.DB.prepare('SELECT id FROM forum_threads WHERE id = ?').bind(threadId).first();
+    if (!exists) return json({ error: 'No se encontró ese tema.' }, 404);
+    const payload = await readJson(request, 4_000);
+    if (payload.error) return json({ error: payload.error }, 400);
+    const body = String(payload.body || '').trim();
+    if (body.length < 2 || body.length > 3_000) return json({ error: 'La respuesta debe tener entre 2 y 3.000 caracteres.' }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare('INSERT INTO forum_posts (id, thread_id, body, author_id, author_name) VALUES (?, ?, ?, ?, ?)')
+      .bind(id, threadId, body, user.id, forumName(user)).run();
+    return json({ ok: true, id }, 201);
+  }
   if (url.pathname === '/api/providers' && request.method === 'GET') {
     return json(Object.fromEntries(Object.entries(providers).map(([name, config]) => [name, Boolean(env[config.idKey] && env[config.secretKey] && env.SESSION_SECRET)])));
   }
