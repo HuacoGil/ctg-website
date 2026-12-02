@@ -10,5 +10,5 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "ctg-accounts"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d83d1065-62e2-4b9e-94f8-e573863acb04"
 migrations_dir = "migrations"
