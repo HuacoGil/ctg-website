@@ -21,22 +21,22 @@ function setMessage(element, message, type = '') {
 function updateForumIdentity() {
   const link = $('#forum-account-link');
   if (!currentUser) {
-    $('#forum-session').textContent = 'Inicia sesión con Google para crear temas y responder.';
-    link.textContent = 'Iniciar sesión para publicar';
+    $('#forum-session').textContent = 'Entra con Google para participar.';
+    link.textContent = 'Iniciar sesión';
     return;
   }
   if (!currentUser.minecraftUsername) {
-    $('#forum-session').textContent = 'Completa tu perfil con tu nombre de Minecraft para participar.';
-    link.textContent = 'Completar mi cuenta';
+    $('#forum-session').textContent = 'Añade tu nombre de Minecraft para participar.';
+    link.textContent = 'Completar perfil';
     return;
   }
   if (!canCreateThread) {
-    $('#forum-session').textContent = `Ya publicaste un tema hoy, ${currentUser.minecraftUsername}. Podrás crear otro después de medianoche (hora de Lima).`;
-    link.textContent = `Mi cuenta · ${currentUser.minecraftUsername}`;
+    $('#forum-session').textContent = `Ya publicaste hoy. Vuelve mañana para crear otro tema.`;
+    link.textContent = 'Mi cuenta';
     return;
   }
-  $('#forum-session').textContent = `Sesión iniciada como ${currentUser.minecraftUsername}. Puedes crear un tema al día.`;
-  link.textContent = `Mi cuenta · ${currentUser.minecraftUsername}`;
+  $('#forum-session').textContent = '';
+  link.textContent = 'Mi cuenta';
 }
 
 function makeThreadCard(thread) {
@@ -71,9 +71,9 @@ async function loadThreads() {
     canCreateThread = Boolean(payload.canCreateThread);
     updateForumIdentity();
     $('#open-composer').disabled = Boolean(currentUser?.minecraftUsername) && !canCreateThread;
-    $('#open-composer').textContent = canCreateThread || !currentUser?.minecraftUsername ? 'Crear tema ＋' : 'Ya publicaste hoy';
+    $('#open-composer').textContent = canCreateThread || !currentUser?.minecraftUsername ? 'Crear tema ＋' : 'Límite diario alcanzado';
     if (!payload.threads.length) {
-      forumMessage.textContent = 'Aún no hay temas publicados.';
+      forumMessage.textContent = 'Aún no hay temas.';
       return;
     }
     forumMessage.textContent = '';
@@ -120,7 +120,7 @@ async function openThread(id) {
     const canReply = Boolean(currentUser?.minecraftUsername);
     $('#reply-form').hidden = !canReply;
     $('#reply-gate').hidden = canReply;
-    $('#reply-gate').textContent = canReply ? '' : `${gateMessage()} Usa el enlace de Mi cuenta para entrar o completar tu perfil.`;
+    $('#reply-gate').textContent = canReply ? '' : currentUser ? 'Añade tu nombre de Minecraft desde Mi perfil para responder.' : 'Entra con Google para responder.';
   } catch (error) {
     $('#topic-content').textContent = error.message;
   }
@@ -157,7 +157,7 @@ $('#thread-form').addEventListener('submit', async (event) => {
         canCreateThread = false;
         updateForumIdentity();
         $('#open-composer').disabled = true;
-        $('#open-composer').textContent = 'Ya publicaste hoy';
+        $('#open-composer').textContent = 'Límite diario alcanzado';
       }
       throw new Error(payload.error || 'No se pudo publicar el tema.');
     }
