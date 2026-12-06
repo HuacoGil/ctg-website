@@ -86,7 +86,8 @@ async function loadAvatar() {
   showAvatar(payload.avatarData);
 }
 
-let signedInUser = null;\nfunction openProfile(){ accountMode='account'; accountDialog.showModal(); }
+let signedInUser = null;
+function openProfile(){ setAccountMode('account'); accountDialog.showModal(); }
 async function refreshAccount() {
   const result = await fetch('/api/me').catch(() => null);
   if (!result?.ok) {
