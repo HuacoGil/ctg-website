@@ -169,10 +169,10 @@ function sameOrigin(request) {
 
 async function readJson(request, maxBytes = 8_000) {
   const declaredLength = Number(request.headers.get('Content-Length') || 0);
-  if (declaredLength > maxBytes) return { error: 'El contenido supera el límite permitido.' };
+  if (declaredLength > maxBytes) return { error: 'El archivo es demasiado grande.' };
   const raw = await request.text();
-  if (textEncoder.encode(raw).length > maxBytes) return { error: 'El contenido supera el límite permitido.' };
-  try { return JSON.parse(raw); } catch { return { error: 'La solicitud no contiene JSON válido.' }; }
+  if (textEncoder.encode(raw).length > maxBytes) return { error: 'El archivo es demasiado grande.' };
+  try { return JSON.parse(raw); } catch { return { error: 'No se pudo enviar. Inténtalo de nuevo.' }; }
 }
 
 async function currentUser(request, env) {
@@ -200,7 +200,7 @@ async function handleApi(request, env, url) {
   if (url.pathname === '/api/admin/news' && (request.method === 'GET' || request.method === 'POST')) {
     if (request.method === 'GET') {
       const user = await currentUser(request, env);
-      if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+      if (!user) return json({ error: 'Inicia sesión primero.' }, 401);
       if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
       const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, author_name AS authorName, published_at AS publishedAt,
         updated_at AS updatedAt, status FROM news_posts ORDER BY published_at DESC LIMIT 100`).all();
@@ -208,7 +208,7 @@ async function handleApi(request, env, url) {
     }
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (!user) return json({ error: 'Inicia sesión primero.' }, 401);
     if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden publicar noticias.' }, 403);
     const payload = await readJson(request, 380_000);
     if (payload.error) return json({ error: payload.error }, 400);
@@ -230,7 +230,7 @@ async function handleApi(request, env, url) {
   const adminNewsMatch = url.pathname.match(/^\/api\/admin\/news\/([0-9a-f-]{36})$/i);
   if (adminNewsMatch && request.method === 'GET') {
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (!user) return json({ error: 'Inicia sesión primero.' }, 401);
     if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
     const article = await env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName,
       published_at AS publishedAt, updated_at AS updatedAt, status FROM news_posts WHERE id = ?`).bind(adminNewsMatch[1]).first();
@@ -239,7 +239,7 @@ async function handleApi(request, env, url) {
   if (adminNewsMatch && request.method === 'PUT') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (!user) return json({ error: 'Inicia sesión primero.' }, 401);
     if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
     const payload = await readJson(request, 380_000);
     if (payload.error) return json({ error: payload.error }, 400);
@@ -263,7 +263,7 @@ async function handleApi(request, env, url) {
   if (adminNewsMatch && request.method === 'PATCH') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (!user) return json({ error: 'Inicia sesión primero.' }, 401);
     if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
     const payload = await readJson(request, 1_000);
     if (payload.error) return json({ error: payload.error }, 400);
@@ -277,7 +277,7 @@ async function handleApi(request, env, url) {
   if (adminNewsMatch && request.method === 'DELETE') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+    if (!user) return json({ error: 'Inicia sesión primero.' }, 401);
     if (user.role !== 'admin') return json({ error: 'Solo los administradores pueden gestionar noticias.' }, 403);
     const result = await env.DB.prepare('DELETE FROM news_posts WHERE id = ?').bind(adminNewsMatch[1]).run();
     if (!result.meta?.changes) return json({ error: 'No se encontró esa noticia.' }, 404);
@@ -300,8 +300,8 @@ async function handleApi(request, env, url) {
   if (url.pathname === '/api/forum/threads' && request.method === 'POST') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para participar en el foro.' }, 401);
-    if (!user.minecraftUsername) return json({ error: 'Guarda primero tu usuario de Minecraft en Mi cuenta.' }, 403);
+    if (!user) return json({ error: 'Entra con Google para publicar.' }, 401);
+    if (!user.minecraftUsername) return json({ error: 'Añade tu nombre de Minecraft desde Mi perfil.' }, 403);
     const payload = await readJson(request, 6_000);
     if (payload.error) return json({ error: payload.error }, 400);
     const title = String(payload.title || '').trim();
@@ -310,13 +310,13 @@ async function handleApi(request, env, url) {
     if (body.length < 10 || body.length > 5_000) return json({ error: 'El mensaje debe tener entre 10 y 5.000 caracteres.' }, 400);
     const createdDay = limaDateKey();
     const alreadyPosted = await env.DB.prepare('SELECT id FROM forum_threads WHERE author_id = ? AND created_day = ? LIMIT 1').bind(user.id, createdDay).first();
-    if (alreadyPosted) return json({ error: 'Ya publicaste un tema hoy. Podrás crear otro después de medianoche (hora de Lima).' }, 429);
+    if (alreadyPosted) return json({ error: 'Ya publicaste hoy. Vuelve mañana para crear otro tema.' }, 429);
     const id = crypto.randomUUID();
     try {
       await env.DB.prepare('INSERT INTO forum_threads (id, title, body, author_id, author_name, created_day) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(id, title, body, user.id, forumName(user), createdDay).run();
     } catch (error) {
-      if (/unique|constraint/i.test(String(error?.message || ''))) return json({ error: 'Ya publicaste un tema hoy. Podrás crear otro después de medianoche (hora de Lima).' }, 429);
+      if (/unique|constraint/i.test(String(error?.message || ''))) return json({ error: 'Ya publicaste hoy. Vuelve mañana para crear otro tema.' }, 429);
       throw error;
     }
     return json({ ok: true, id }, 201);
@@ -335,8 +335,8 @@ async function handleApi(request, env, url) {
   if (replyMatch && request.method === 'POST') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Inicia sesión para responder.' }, 401);
-    if (!user.minecraftUsername) return json({ error: 'Guarda primero tu usuario de Minecraft en Mi cuenta.' }, 403);
+    if (!user) return json({ error: 'Entra con Google para responder.' }, 401);
+    if (!user.minecraftUsername) return json({ error: 'Añade tu nombre de Minecraft desde Mi perfil.' }, 403);
     const threadId = replyMatch[1];
     const exists = await env.DB.prepare('SELECT id FROM forum_threads WHERE id = ?').bind(threadId).first();
     if (!exists) return json({ error: 'No se encontró ese tema.' }, 404);
@@ -355,11 +355,11 @@ async function handleApi(request, env, url) {
   if (url.pathname === '/api/register' && request.method === 'POST') {
     if (!sameOrigin(request)) return json({ error: 'Origen no permitido.' }, 403);
     const ticket = await readRegistrationTicket(request, env);
-    if (!ticket) return json({ error: 'La verificación de Google venció. Vuelve a empezar.' }, 401);
+    if (!ticket) return json({ error: 'La verificación venció. Vuelve a entrar con Google.' }, 401);
     const payload = await readJson(request, 2_000);
     if (payload.error) return json({ error: payload.error }, 400);
     const username = String(payload.minecraftUsername || '').trim();
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return json({ error: 'El nombre debe tener de 3 a 16 caracteres: letras, números o guion bajo.' }, 400);
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return json({ error: 'Usa de 3 a 16 letras, números o guion bajo.' }, 400);
     const existing = await env.DB.prepare('SELECT id FROM accounts WHERE provider = ? AND subject = ?').bind(ticket.provider, ticket.subject).first();
     const id = existing?.id || crypto.randomUUID();
     try {
@@ -371,7 +371,7 @@ async function handleApi(request, env, url) {
           .bind(id, ticket.provider, ticket.subject, ticket.email, ticket.name, adminRole(ticket.email, env), username).run();
       }
     } catch (error) {
-      if (/unique|constraint/i.test(String(error?.message || ''))) return json({ error: 'Ese nombre de Minecraft ya está asociado a otra cuenta.' }, 409);
+      if (/unique|constraint/i.test(String(error?.message || ''))) return json({ error: 'Ese nombre de Minecraft ya está en uso.' }, 409);
       throw error;
     }
     const session = await makeSession(id, env);
@@ -396,7 +396,7 @@ async function handleApi(request, env, url) {
       }
       if (request.method === 'POST') {
         let payload;
-        try { payload = await request.json(); } catch { return json({ error: 'La solicitud no contiene JSON válido.' }, 400); }
+        try { payload = await request.json(); } catch { return json({ error: 'No se pudo enviar. Inténtalo de nuevo.' }, 400); }
         const imageData = payload.imageData;
         if (typeof imageData !== 'string' || imageData.length > avatarMaxLength || !avatarPattern.test(imageData)) return json({ error: 'La foto no es válida o supera el tamaño permitido.' }, 400);
         await env.DB.prepare('UPDATE accounts SET avatar_data = ? WHERE id = ?').bind(imageData, session.sub).run();
@@ -425,12 +425,12 @@ async function handleApi(request, env, url) {
     const session = await readSession(request, env);
     if (!session) return json({ error: 'Inicia sesión primero.' }, 401);
     let payload;
-    try { payload = await request.json(); } catch { return json({ error: 'La solicitud no contiene JSON válido.' }, 400); }
+    try { payload = await request.json(); } catch { return json({ error: 'No se pudo enviar. Inténtalo de nuevo.' }, 400); }
     const username = String(payload.minecraftUsername || '').trim();
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return json({ error: 'El nombre debe tener de 3 a 16 caracteres: letras, números o guion bajo.' }, 400);
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return json({ error: 'Usa de 3 a 16 letras, números o guion bajo.' }, 400);
     try {
       await env.DB.prepare('UPDATE accounts SET minecraft_username = ?, minecraft_verified = 0 WHERE id = ?').bind(username, session.sub).run();
-    } catch { return json({ error: 'Ese nombre de Minecraft ya está asociado a otra cuenta.' }, 409); }
+    } catch { return json({ error: 'Ese nombre de Minecraft ya está en uso.' }, 409); }
     const user = await getPublicUser(env.DB, session.sub);
     return json({ user, message: 'Nombre guardado. Falta verificar dentro del servidor que la cuenta de Minecraft te pertenece.' });
   }
