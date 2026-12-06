@@ -98,7 +98,8 @@ async function refreshAccount() {
   signedInUser = user;
   if (!user) return;
   accountMode = 'account';
-  accountButton.textContent = `Hola, ${user.minecraftUsername || user.name} ⌄`;\n  document.querySelector('#account-title').textContent = 'Mi perfil';
+  accountButton.textContent = `Hola, ${user.minecraftUsername || user.name} ⌄`;
+  document.querySelector('#account-title').textContent = 'Mi perfil';
   accountIntro.textContent = 'Actualiza tu nombre de Minecraft y tu foto de perfil.';
   providerList.hidden = true;
   registrationFields.hidden = false;
@@ -230,6 +231,7 @@ document.querySelector('#save-minecraft').addEventListener('click', async () => 
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudo guardar el perfil.');
     signedInUser = payload.user || signedInUser;
+    if (signedInUser) accountButton.textContent = `Hola, ${signedInUser.minecraftUsername || signedInUser.name} ⌄`;
     accountNote.textContent = payload.message || (creating ? 'Cuenta creada.' : 'Perfil guardado.');
     if (creating) {
       history.replaceState({}, '', location.pathname);
@@ -238,9 +240,10 @@ document.querySelector('#save-minecraft').addEventListener('click', async () => 
   } catch (error) { accountNote.textContent = error.message; }
   finally { button.disabled = false; }
 });
-async function logoutAccount(){ await fetch('/auth/logout', { method: 'POST' }); location.assign('/'); }\ndocument.querySelector('#menu-logout').addEventListener('click', logoutAccount);
+async function logoutAccount(){ await fetch('/auth/logout', { method: 'POST' }); location.assign('/'); }
+document.querySelector('#menu-logout').addEventListener('click', logoutAccount);
 const authResult = new URLSearchParams(location.search).get('auth');
-if (authResult) {
+if (authResult && authResult !== 'success') {
   accountDialog.showModal();
   if (authResult === 'register') {
     setAccountMode('complete-registration');
