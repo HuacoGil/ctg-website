@@ -412,6 +412,15 @@ async function handleApi(request, env, url) {
     }
     return json({ error: 'Método no permitido.' }, 405);
   }
+  if (url.pathname === '/api/profile/username-availability' && request.method === 'GET') {
+    const session = await readSession(request, env);
+    if (!session) return json({ error: 'Inicia sesión primero.' }, 401);
+    const username = String(url.searchParams.get('username') || '').trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return json({ available: false, valid: false, message: 'Usa de 3 a 16 letras, números o guion bajo.' });
+    const account = await env.DB.prepare('SELECT id FROM accounts WHERE minecraft_username = ? COLLATE NOCASE LIMIT 1').bind(username).first();
+    const available = !account || account.id === session.sub;
+    return json({ available, valid: true, message: available ? 'Nombre disponible.' : 'Ese nombre ya está ocupado.' });
+  }
   if (url.pathname === '/api/profile' && request.method === 'POST') {
     const session = await readSession(request, env);
     if (!session) return json({ error: 'Inicia sesión primero.' }, 401);
