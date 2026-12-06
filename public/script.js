@@ -105,7 +105,6 @@ async function refreshAccount() {
   registrationFields.hidden = false;
   document.querySelector('#save-minecraft').hidden = false;
   document.querySelector('#save-minecraft').textContent = 'Guardar perfil';
-  document.querySelector('#logout-account').hidden = false;
   document.querySelector('#minecraft-name').value = user.minecraftUsername || '';
   accountSwitch.hidden = true;
   providerList.hidden = true;
