@@ -18,6 +18,16 @@ const registrationFields = document.querySelector('#registration-fields');
 const accountSwitch = document.querySelector('#account-switch');
 const avatarEditor = document.querySelector('#avatar-editor');
 let accountMode = 'register';
+const accountButton = document.querySelector('#open-account');
+const accountDropdown = document.querySelector('#account-dropdown');
+function closeAccountMenu(){ accountDropdown.hidden = true; accountButton.setAttribute('aria-expanded','false'); }
+accountButton.addEventListener('click', () => {
+  if (!signedInUser) { setAccountMode('register'); accountDialog.showModal(); return; }
+  accountDropdown.hidden = !accountDropdown.hidden;
+  accountButton.setAttribute('aria-expanded', String(!accountDropdown.hidden));
+});
+document.querySelector('#open-profile').addEventListener('click', () => { closeAccountMenu(); openProfile(); });
+
 
 function setAccountMode(mode) {
   accountMode = mode;
@@ -76,7 +86,7 @@ async function loadAvatar() {
   showAvatar(payload.avatarData);
 }
 
-let signedInUser = null;
+let signedInUser = null;\nfunction openProfile(){ accountMode='account'; accountDialog.showModal(); }
 async function refreshAccount() {
   const result = await fetch('/api/me').catch(() => null);
   if (!result?.ok) {
@@ -88,7 +98,7 @@ async function refreshAccount() {
   if (!user) return;
   accountMode = 'account';
   document.querySelector('#account-title').textContent = `Hola, ${user.name}`;
-  accountIntro.textContent = 'Tu cuenta está vinculada con Google y este nombre de Minecraft.';
+  accountIntro.textContent = 'Actualiza tu nombre de Minecraft y tu foto de perfil.';
   providerList.hidden = true;
   registrationFields.hidden = false;
   document.querySelector('#save-minecraft').hidden = false;
@@ -99,7 +109,7 @@ async function refreshAccount() {
   providerList.hidden = true;
   avatarEditor.hidden = false;
   const status = user.minecraftVerified ? 'Minecraft verificado' : 'Minecraft aún sin verificar';
-  accountNote.textContent = `${user.email || user.provider} · ${status}${user.role === 'admin' ? ' · Administrador' : ''}`;
+  accountNote.textContent = `${status}${user.role === 'admin' ? ' · Administrador' : ''}`;
   loadAvatar().catch((error) => { avatarNote.textContent = error.message; });
 }
 
@@ -158,6 +168,29 @@ removeAvatar.addEventListener('click', async () => {
   finally { removeAvatar.disabled = false; }
 });
 
+const minecraftNameInput = document.querySelector('#minecraft-name');
+const saveProfileButton = document.querySelector('#save-minecraft');
+let usernameCheckTimer;
+let usernameCheckSequence = 0;
+minecraftNameInput.addEventListener('input', () => {
+  if (!signedInUser || accountMode !== 'account') return;
+  clearTimeout(usernameCheckTimer);
+  saveProfileButton.disabled = true;
+  accountNote.textContent = 'Comprobando disponibilidad…';
+  const value = minecraftNameInput.value.trim();
+  usernameCheckTimer = setTimeout(async () => {
+    const seq = ++usernameCheckSequence;
+    try {
+      const response = await fetch('/api/profile/username-availability?username=' + encodeURIComponent(value), {cache:'no-store'});
+      const data = await response.json();
+      if (seq !== usernameCheckSequence) return;
+      accountNote.textContent = data.message || 'No se pudo comprobar el nombre.';
+      saveProfileButton.disabled = !response.ok || !data.valid || !data.available;
+    } catch {
+      if (seq === usernameCheckSequence) { accountNote.textContent='No se pudo comprobar el nombre. Inténtalo otra vez.'; saveProfileButton.disabled=true; }
+    }
+  }, 350);
+});
 document.querySelector('#save-minecraft').addEventListener('click', async () => {
   const button = document.querySelector('#save-minecraft');
   const minecraftUsername = document.querySelector('#minecraft-name').value.trim();
@@ -181,7 +214,7 @@ document.querySelector('#save-minecraft').addEventListener('click', async () => 
   } catch (error) { accountNote.textContent = error.message; }
   finally { button.disabled = false; }
 });
-document.querySelector('#logout-account').addEventListener('click', async () => { await fetch('/auth/logout', { method: 'POST' }); location.reload(); });
+async function logoutAccount(){ await fetch('/auth/logout', { method: 'POST' }); location.assign('/'); }\ndocument.querySelector('#menu-logout').addEventListener('click', logoutAccount);
 const authResult = new URLSearchParams(location.search).get('auth');
 if (authResult) {
   accountDialog.showModal();
@@ -189,7 +222,7 @@ if (authResult) {
     setAccountMode('complete-registration');
   } else {
     setAccountMode('login');
-    accountNote.textContent = authResult === 'success' ? 'Inicio de sesión completado.' : authResult === 'not-configured' ? 'Google no está configurado en el servidor. Revisa GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y SESSION_SECRET.' : 'Google no pudo completar el acceso. Revisa la URL de retorno autorizada en Google Cloud.';
+    accountNote.textContent = authResult === 'not-configured' ? 'Google no está configurado en el servidor. Revisa GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y SESSION_SECRET.' : 'Google no pudo completar el acceso. Revisa la URL de retorno autorizada en Google Cloud.';
   }
   history.replaceState({}, '', location.pathname);
 }
