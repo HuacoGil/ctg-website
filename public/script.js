@@ -192,29 +192,6 @@ minecraftNameInput.addEventListener('input', () => {
     }
   }, 350);
 });
-const minecraftNameInput = document.querySelector('#minecraft-name');
-const saveProfileButton = document.querySelector('#save-minecraft');
-let usernameCheckTimer;
-let usernameCheckSequence = 0;
-minecraftNameInput.addEventListener('input', () => {
-  if (!signedInUser || accountMode !== 'account') return;
-  clearTimeout(usernameCheckTimer);
-  saveProfileButton.disabled = true;
-  accountNote.textContent = 'Comprobando disponibilidad…';
-  const value = minecraftNameInput.value.trim();
-  usernameCheckTimer = setTimeout(async () => {
-    const seq = ++usernameCheckSequence;
-    try {
-      const response = await fetch('/api/profile/username-availability?username=' + encodeURIComponent(value), {cache:'no-store'});
-      const data = await response.json();
-      if (seq !== usernameCheckSequence) return;
-      accountNote.textContent = data.message || 'No se pudo comprobar el nombre.';
-      saveProfileButton.disabled = !response.ok || !data.valid || !data.available;
-    } catch {
-      if (seq === usernameCheckSequence) { accountNote.textContent='No se pudo comprobar el nombre. Inténtalo otra vez.'; saveProfileButton.disabled=true; }
-    }
-  }, 350);
-});
 document.querySelector('#save-minecraft').addEventListener('click', async () => {
   const button = document.querySelector('#save-minecraft');
   const minecraftUsername = document.querySelector('#minecraft-name').value.trim();
