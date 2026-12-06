@@ -24,7 +24,7 @@
     <nav class="main-nav" aria-label="Navegación principal">
       <a href="#noticias">Noticias</a><a href="#modalidades">Modalidades</a><a href="/wiki.html">Wiki</a><a href="/foro.html">Foro</a><a href="#comunidad">Comunidad</a><a href="#tienda">Tienda</a>
     </nav>
-    <div class="header-actions"><button class="account-cta" id="open-account" type="button">Mi cuenta <span>♙</span></button><a class="header-cta" href="#conectar">Jugar ahora <span>↗</span></a></div>
+    <div class="header-actions"><div class="account-menu" id="account-menu"><button class="account-cta" id="open-account" type="button">Mi cuenta <span>♙</span></button><div class="account-dropdown" id="account-dropdown" hidden><button type="button" id="open-profile">Perfil</button><button type="button" id="menu-logout">Cerrar sesión</button></div></div><a class="header-cta" href="#conectar">Jugar ahora <span>↗</span></a></div>
   </header>
 
   <main>
@@ -99,7 +99,7 @@
       <button class="profile-save-button" id="save-minecraft" type="button">Crear cuenta</button>
     </div>
     <p class="account-note" id="account-note" aria-live="polite"></p>
-    <button class="logout-button" id="logout-account" type="button" hidden>Cerrar sesión</button>
+    
     <div class="account-switch" id="account-switch">¿Ya tienes una cuenta? <button id="switch-login" type="button">Iniciar sesión</button></div>
   </dialog>
 
