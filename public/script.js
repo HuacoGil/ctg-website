@@ -35,7 +35,7 @@ function setAccountMode(mode) {
   const switchButton = document.querySelector('#switch-login');
   if (mode === 'complete-registration') {
     title.textContent = 'Termina tu registro';
-    accountIntro.textContent = 'Google quedó vinculado. Escribe tu nombre de Minecraft para crear la cuenta.';
+    accountIntro.textContent = 'Google listo. Elige tu nombre de Minecraft.';
     providerList.hidden = true;
     registrationFields.hidden = false;
     accountSwitch.hidden = true;
@@ -47,8 +47,8 @@ function setAccountMode(mode) {
   const loggingIn = mode === 'login';
   title.textContent = loggingIn ? 'Inicia sesión' : 'Crea tu cuenta';
   accountIntro.textContent = loggingIn
-    ? 'Continúa con el Google que usaste al registrarte. Tu nombre de Minecraft ya está guardado.'
-    : 'Vincula Google. Si es tu primera vez, después te pediremos tu nombre de Minecraft.';
+    ? 'Entra con el Google vinculado a tu cuenta.'
+    : 'Conecta Google y elige tu nombre de Minecraft.';
   providerList.hidden = false;
   registrationFields.hidden = true;
   accountSwitch.hidden = false;
@@ -87,7 +87,7 @@ function openProfile(){ setAccountMode('account'); accountDialog.showModal(); }
 async function refreshAccount() {
   const result = await fetch('/api/me').catch(() => null);
   if (!result?.ok) {
-    accountNote.textContent = 'Para usar las cuentas, abre el portal con el servidor web de CTG.';
+    accountNote.textContent = 'No pudimos cargar tu cuenta. Recarga la página.';
     return;
   }
   const { user } = await result.json();
@@ -141,14 +141,14 @@ avatarFile.addEventListener('change', async () => {
   const file = avatarFile.files?.[0];
   if (!file) return;
   chooseAvatar.disabled = true;
-  avatarNote.textContent = 'Optimizando y guardando…';
+  avatarNote.textContent = 'Guardando foto…';
   try {
     const imageData = await compressAvatar(file);
     const response = await fetch('/api/profile/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageData }) });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudo guardar la foto.');
     showAvatar(imageData);
-    avatarNote.textContent = 'Foto guardada y optimizada.';
+    avatarNote.textContent = 'Foto guardada.';
   } catch (error) { avatarNote.textContent = error.message; }
   finally { chooseAvatar.disabled = false; avatarFile.value = ''; }
 });
@@ -173,7 +173,7 @@ minecraftNameInput.addEventListener('input', () => {
   if (!signedInUser || accountMode !== 'account') return;
   clearTimeout(usernameCheckTimer);
   saveProfileButton.disabled = true;
-  accountNote.textContent = 'Comprobando disponibilidad…';
+  accountNote.textContent = 'Revisando nombre…';
   const value = minecraftNameInput.value.trim();
   usernameCheckTimer = setTimeout(async () => {
     const seq = ++usernameCheckSequence;
@@ -184,7 +184,7 @@ minecraftNameInput.addEventListener('input', () => {
       accountNote.textContent = data.message || 'No se pudo comprobar el nombre.';
       saveProfileButton.disabled = !response.ok || !data.valid || !data.available;
     } catch {
-      if (seq === usernameCheckSequence) { accountNote.textContent='No se pudo comprobar el nombre. Inténtalo otra vez.'; saveProfileButton.disabled=true; }
+      if (seq === usernameCheckSequence) { accountNote.textContent='No pudimos revisar ese nombre. Inténtalo de nuevo.'; saveProfileButton.disabled=true; }
     }
   }, 350);
 });
@@ -221,7 +221,7 @@ if (authResult && authResult !== 'success') {
     setAccountMode('complete-registration');
   } else {
     setAccountMode('login');
-    accountNote.textContent = authResult === 'not-configured' ? 'Google no está configurado en el servidor. Revisa GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y SESSION_SECRET.' : 'Google no pudo completar el acceso. Revisa la URL de retorno autorizada en Google Cloud.';
+    accountNote.textContent = authResult === 'not-configured' ? 'No se pudo conectar con Google. Inténtalo de nuevo.' : 'No se pudo completar el acceso con Google. Inténtalo de nuevo.';
   }
   history.replaceState({}, '', location.pathname);
 }
@@ -233,7 +233,7 @@ async function checkGoogleAvailability() {
     const providers = await response.json();
     if (!response.ok || providers.google) return;
     document.querySelector('[data-provider="Google"]').disabled = true;
-    if (!authResult) accountNote.textContent = 'El acceso de Google aún no está configurado en el servidor.';
+    if (!authResult) accountNote.textContent = 'Google no está disponible por ahora.';
   } catch { /* The site can still show the sign-in form if provider status is unavailable. */ }
 }
 checkGoogleAvailability();
@@ -302,13 +302,13 @@ async function loadNews() {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'No se pudieron cargar las noticias.');
     if (!payload.news.length) {
-      const empty = document.createElement('p'); empty.className = 'news-empty'; empty.textContent = 'Aún no hay noticias publicadas.';
+      const empty = document.createElement('p'); empty.className = 'news-empty'; empty.textContent = 'Aún no hay noticias.';
       newsFeed.replaceChildren(empty);
       return;
     }
     newsFeed.replaceChildren(...payload.news.map(renderNews));
   } catch {
-    const unavailable = document.createElement('p'); unavailable.className = 'news-empty'; unavailable.textContent = 'Las noticias no están disponibles por el momento.';
+    const unavailable = document.createElement('p'); unavailable.className = 'news-empty'; unavailable.textContent = 'No se pudieron cargar las noticias.';
     newsFeed.replaceChildren(unavailable);
   }
 }
@@ -316,7 +316,7 @@ async function loadNews() {
 function renderAdminNews(items) {
   if (!adminNewsList) return;
   if (!items.length) {
-    const empty = document.createElement('p'); empty.className = 'news-management-empty'; empty.textContent = 'Todavía no hay publicaciones.';
+    const empty = document.createElement('p'); empty.className = 'news-management-empty'; empty.textContent = 'Aún no hay publicaciones.';
     adminNewsList.replaceChildren(empty);
     return;
   }
