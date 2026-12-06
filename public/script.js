@@ -97,7 +97,7 @@ async function refreshAccount() {
   signedInUser = user;
   if (!user) return;
   accountMode = 'account';
-  document.querySelector('#account-title').textContent = `Hola, ${user.name}`;
+  accountButton.textContent = `Hola, ${user.minecraftUsername || user.name} ⌄`;\n  document.querySelector('#account-title').textContent = 'Mi perfil';
   accountIntro.textContent = 'Actualiza tu nombre de Minecraft y tu foto de perfil.';
   providerList.hidden = true;
   registrationFields.hidden = false;
@@ -168,6 +168,29 @@ removeAvatar.addEventListener('click', async () => {
   finally { removeAvatar.disabled = false; }
 });
 
+const minecraftNameInput = document.querySelector('#minecraft-name');
+const saveProfileButton = document.querySelector('#save-minecraft');
+let usernameCheckTimer;
+let usernameCheckSequence = 0;
+minecraftNameInput.addEventListener('input', () => {
+  if (!signedInUser || accountMode !== 'account') return;
+  clearTimeout(usernameCheckTimer);
+  saveProfileButton.disabled = true;
+  accountNote.textContent = 'Comprobando disponibilidad…';
+  const value = minecraftNameInput.value.trim();
+  usernameCheckTimer = setTimeout(async () => {
+    const seq = ++usernameCheckSequence;
+    try {
+      const response = await fetch('/api/profile/username-availability?username=' + encodeURIComponent(value), {cache:'no-store'});
+      const data = await response.json();
+      if (seq !== usernameCheckSequence) return;
+      accountNote.textContent = data.message || 'No se pudo comprobar el nombre.';
+      saveProfileButton.disabled = !response.ok || !data.valid || !data.available;
+    } catch {
+      if (seq === usernameCheckSequence) { accountNote.textContent='No se pudo comprobar el nombre. Inténtalo otra vez.'; saveProfileButton.disabled=true; }
+    }
+  }, 350);
+});
 const minecraftNameInput = document.querySelector('#minecraft-name');
 const saveProfileButton = document.querySelector('#save-minecraft');
 let usernameCheckTimer;
