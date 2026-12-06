@@ -62,10 +62,6 @@ const avatarNote = document.querySelector('#avatar-note');
 const avatarFile = document.querySelector('#avatar-file');
 const chooseAvatar = document.querySelector('#choose-avatar');
 const removeAvatar = document.querySelector('#remove-avatar');
-document.querySelector('#open-account').addEventListener('click', () => {
-  setAccountMode(signedInUser ? 'account' : 'register');
-  accountDialog.showModal();
-});
 document.querySelector('#close-account').addEventListener('click', () => accountDialog.close());
 accountDialog.addEventListener('click', (event) => { if (event.target === accountDialog) accountDialog.close(); });
 document.querySelectorAll('[data-provider]').forEach((button) => button.addEventListener('click', () => location.assign(`/auth/${button.dataset.provider.toLowerCase()}`)));
