@@ -305,3 +305,128 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); fo
   }
   .hero::before { animation: none; transform: scale(1.04); }
 }
+
+
+/* CTG VOXEL ARCADE: chunky, colorful and unmistakably Minecraft */
+:root {
+  --gold: #ff7417;
+  --gold-light: #ffad46;
+  --grass: #a7df62;
+  --sky: #73c7f4;
+  --pixel-shadow: #a9440c;
+}
+
+::selection { background: var(--gold); color: #17181c; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 4px; }
+
+.topline { background: #a9440c; color: #fff1d9; }
+.site-header { border-bottom-width: 5px; border-image: linear-gradient(90deg, var(--gold), var(--grass), var(--sky), var(--gold)) 1; }
+.server-logo { filter: drop-shadow(0 3px 0 #08080880); transition: transform .22s steps(3, end); }
+.brand:hover .server-logo { transform: translateY(-3px) rotate(-4deg) scale(1.06); }
+.main-nav a { position: relative; }
+.main-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -7px; height: 3px; background: var(--grass); transition: right .18s steps(4, end); }
+.main-nav a:hover::after, .main-nav a:focus-visible::after { right: 0; }
+
+.header-cta, .account-cta, .button, .copy-button, .store-button, .provider-button, .profile-save-button {
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #090a0c;
+  transition: transform .16s steps(3, end), box-shadow .16s steps(3, end), background-color .16s ease;
+}
+.header-cta:hover, .account-cta:hover, .button:hover, .copy-button:not(:disabled):hover, .store-button:hover, .provider-button:hover, .profile-save-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #090a0c, 0 9px 18px #0004;
+}
+.header-cta:active, .button:active, .copy-button:not(:disabled):active, .store-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #090a0c;
+}
+.button-gold { box-shadow: 0 5px 0 var(--pixel-shadow); }
+.button-gold:hover { box-shadow: 0 7px 0 var(--pixel-shadow), 0 9px 18px #f36b1940; }
+.button-gold:active { box-shadow: 0 2px 0 var(--pixel-shadow); }
+
+.hero { background-color: #456e8b; }
+.hero-shade { background: linear-gradient(90deg, #17181cdb 0%, #17181ca8 39%, #17181c26 77%), linear-gradient(0deg, #17181c66, transparent 38%); }
+.hero::after {
+  inset: 0;
+  top: 15%;
+  left: auto;
+  right: 13%;
+  width: 12px;
+  height: 12px;
+  opacity: .85;
+  mask-image: none;
+  background: var(--gold-light);
+  box-shadow: 18px 0 var(--grass), 36px 0 var(--sky), 0 18px var(--sky), 36px 18px var(--gold), 54px 18px var(--grass), 18px 36px var(--gold), 54px 36px var(--sky), 72px 36px var(--gold-light);
+  animation: ctg-pixel-float 4.5s steps(5, end) infinite alternate;
+}
+.hero h1 { text-shadow: 4px 4px 0 #17181c, 7px 7px 0 #0007; }
+.hero h1 em { color: var(--gold-light); text-shadow: 4px 4px 0 #5a260b, 7px 7px 0 #0008; }
+.hero .eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; background: #17181c; border: 2px solid var(--gold); box-shadow: 3px 3px 0 #08090a; }
+.hero .eyebrow i { width: 8px; height: 8px; margin: 0; background: var(--grass); }
+.hero-status { display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; background: #17181ce8; border: 1px solid #ffffff35; border-radius: 4px; }
+.status-dot, .live-dot { background: var(--grass); box-shadow: 0 0 0 3px #a7df6233; }
+.scroll-cue { padding: 8px 11px; background: #17181c; border: 1px solid #ffffff40; border-radius: 4px; }
+
+.connect-strip { border-top: 4px solid var(--grass); border-bottom: 4px solid #101114; }
+.connect-label { color: var(--grass); }
+.server-address strong { font-family: var(--sans); }
+.copy-button { border-radius: 5px; box-shadow: 0 4px 0 #a9440c; }
+
+.section h2, .wiki-copy h2 { text-shadow: 2px 2px 0 #ff74171c; }
+.news-card { border-radius: 7px; border: 2px solid #c8cbd1; box-shadow: 0 5px 0 #c8cbd1; }
+.news-card:hover { border-color: var(--gold); box-shadow: 0 8px 0 var(--gold), 0 13px 22px #17181c18; }
+.art-tag { border-radius: 4px; box-shadow: 2px 2px 0 #17181c; }
+
+.world-section { background: linear-gradient(180deg, #1b1c20, #24262b); }
+.world-intro h2 em { color: var(--grass); }
+.world-card {
+  min-height: 258px;
+  border: 2px solid #ffffff32;
+  border-radius: 7px;
+  background: #303239;
+  box-shadow: 0 5px 0 #0d0e10;
+  transition: transform .18s steps(3, end), border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.world-card:hover { background: #3a3c43; border-color: var(--sky); box-shadow: 0 8px 0 #111216, 0 12px 24px #0005; transform: translateY(-4px); }
+.world-card.mode-active { border-color: var(--gold); background: linear-gradient(145deg, #653313, #303239 65%); box-shadow: 0 5px 0 #a9440c; }
+.world-card.mode-active::after { content: ""; position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: var(--grass); box-shadow: -12px 12px #a7df6280, 0 12px #a7df6280; }
+.world-card.mode-active:hover { border-color: var(--gold-light); box-shadow: 0 8px 0 #a9440c, 0 12px 24px #0005; }
+.world-number { display: inline-block; padding: 6px 7px; background: #17181c; border-radius: 3px; }
+.world-card.mode-active .world-number { color: var(--grass); }
+.world-icon { width: 38px; height: 38px; display: grid; place-items: center; background: #17181c; border: 2px solid #ffffff30; border-radius: 5px; box-shadow: 0 3px 0 #101114; }
+.mode-status { display: inline-block; padding: 7px 9px; background: #17181c; border-radius: 4px; }
+.world-card.mode-active .mode-status { color: #17181c; background: var(--grass); box-shadow: 0 3px 0 #5c8a30; }
+
+.wiki-banner { border: 2px solid #c7c9cf; border-top: 6px solid var(--gold); border-radius: 8px; background: #fff8e9; box-shadow: 0 6px 0 #c7c9cf; }
+.wiki-seal { border-width: 3px; border-radius: 8px; background: #ffead4; color: #a9440c; box-shadow: 0 4px 0 #e1b18d; transform: rotate(-4deg); }
+.wiki-links a { border-bottom-width: 2px; }
+.button-dark { box-shadow: 0 5px 0 #090a0c; }
+
+.community-section { background: linear-gradient(135deg, #ff8b25, #ffb12f); border-top: 5px solid #a9440c; }
+.community-section .eyebrow { color: #48240e; }
+.community-section h2 { text-shadow: 2px 2px 0 #ffffff3d; }
+.community-section .button-gold { background: #17181c; color: #fff; box-shadow: 0 5px 0 #08090a; }
+.community-section .button-outline { border: 2px solid #64320e; color: #38200f; border-radius: 5px; box-shadow: 0 4px 0 #a9440c; }
+.store-section { border: 2px solid #ffffff35; border-radius: 8px; box-shadow: 0 5px 0 #111216; }
+.store-badge { border-radius: 4px; }
+.store-button { border: 2px solid #17181c; border-radius: 5px; box-shadow: 0 5px 0 #090a0c; }
+
+@keyframes ctg-pixel-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(12px); }
+}
+
+@media (max-width: 900px) {
+  .hero::after { right: 8%; transform: scale(.8); }
+}
+@media (max-width: 650px) {
+  .hero { background-position: 58% center; }
+  .hero-shade { background: linear-gradient(90deg, #17181ce8 0%, #17181cbf 60%, #17181c52 100%), linear-gradient(0deg, #17181c70, transparent 45%); }
+  .hero::after { right: 10%; top: 12%; transform: scale(.62); transform-origin: top right; opacity: .68; }
+  .hero h1 { text-shadow: 3px 3px 0 #17181c, 5px 5px 0 #0007; }
+  .world-card { min-height: 186px; }
+  .world-card.mode-active::after { width: 9px; height: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::after { animation: none; }
+}
