@@ -160,7 +160,7 @@ async function getPublicUser(db, userId) {
   return db.prepare('SELECT id, name, email, provider, minecraft_username AS minecraftUsername, minecraft_verified AS minecraftVerified, role FROM accounts WHERE id = ?').bind(userId).first();
 }
 
-const newsCategories = new Set(['Aviso', 'Eventos', 'Modalidades', 'Comunidad']);
+const newsCategories = new Set(['Aviso', 'Eventos', 'Modalidades', 'Comunidad', 'Survival']);
 
 function sameOrigin(request) {
   const origin = request.headers.get('Origin');
@@ -192,9 +192,20 @@ function limaDateKey(date = new Date()) {
 }
 
 async function handleApi(request, env, url) {
+  if (url.pathname === '/api/server-status' && request.method === 'GET') {
+    const endpoint = 'https://api.mcstatus.io/v2/status/java/ctgnetwork.gms.zentexnode.com:25576?query=false&timeout=5';
+    const upstream = await fetch(endpoint, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+    if (!upstream.ok) return json({ online: false, players: { online: 0, max: 0 } });
+    const status = await upstream.json();
+    return json({ online: status.online === true, players: { online: Number(status.players?.online || 0), max: Number(status.players?.max || 0) }, version: status.version?.name_clean || status.version?.name || null }, 200, { 'Cache-Control': 'public, max-age=30' });
+  }
   if (url.pathname === '/api/news' && request.method === 'GET') {
-    const { results = [] } = await env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName, published_at AS publishedAt
-      FROM news_posts WHERE status = 'published' ORDER BY published_at DESC LIMIT 3`).all();
+    const category = url.searchParams.get('category');
+    if (category && !newsCategories.has(category)) return json({ error: 'Categoría no válida.' }, 400);
+    const query = category
+      ? env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName, published_at AS publishedAt FROM news_posts WHERE status = 'published' AND category = ? ORDER BY published_at DESC LIMIT 12`).bind(category)
+      : env.DB.prepare(`SELECT id, title, category, excerpt, body, image_data AS imageData, author_name AS authorName, published_at AS publishedAt FROM news_posts WHERE status = 'published' ORDER BY published_at DESC LIMIT 3`);
+    const { results = [] } = await query.all();
     return json({ news: results });
   }
   if (url.pathname === '/api/admin/news' && (request.method === 'GET' || request.method === 'POST')) {
