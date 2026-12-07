@@ -888,7 +888,7 @@ body { background: #17181c; color: var(--ink); }
 .hero-slide{position:absolute;inset:0;display:grid;grid-template-columns:minmax(320px,.83fr) minmax(420px,1.17fr);align-items:center;gap:clamp(28px,5vw,78px);opacity:0;visibility:hidden;transform:translateX(22px) scale(.99);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.8,.2,1),visibility .55s}
 .hero-slide.is-active{position:relative;opacity:1;visibility:visible;transform:translateX(0) scale(1)}
 .hero-slide-copy{position:relative;z-index:1;padding-block:16px}
-.hero-slide-copy .eyebrow{display:flex;align-items:center;gap:10px;color:#ff9a4a;font:700 9px var(--mono);letter-spacing:.15em}
+.hero-slide-copy .eyebrow{width:fit-content;display:flex;align-items:center;gap:10px;color:#ff9a4a;font:700 9px var(--mono);letter-spacing:.15em}
 .hero-slide-copy .eyebrow i{width:6px;height:6px;background:#ff7817;box-shadow:0 0 12px #ff7817}
 .hero-slide-copy h1,.hero-slide-copy h2{max-width:12ch;margin:22px 0 18px;color:#fff6ec;font:400 clamp(43px,6vw,82px)/.98 var(--display);letter-spacing:-.035em;text-transform:uppercase}
 .hero-slide-copy h1 em,.hero-slide-copy h2 em{color:#ff7817;font-style:normal}
@@ -902,10 +902,10 @@ body { background: #17181c; color: var(--ink); }
 .hero-slide-copy .status-dot{width:7px;height:7px;border-radius:50%;background:#ff7b1a;box-shadow:0 0 10px #ff7b1a}
 .hero-slide-art{position:relative;display:flex;min-width:0;min-height:360px;height:clamp(340px,37vw,500px);margin:0;align-items:center;justify-content:center;overflow:hidden;border:1px solid #ff812b8a;background:#222329;box-shadow:10px 12px 0 #08090a,0 0 60px #ff78171a}
 .survival-art{padding:0}
-.survival-art>img{width:100%;height:100%;object-fit:cover;object-position:center 47%;filter:saturate(.88)}
+.survival-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 47%;filter:saturate(.88)}
 .survival-art::after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,#17181c18 50%,#111216c9 100%),linear-gradient(90deg,#11121628,transparent 25%,transparent 80%,#11121630);pointer-events:none}
 .survival-art .hero-art-label{z-index:1;top:18px;left:18px}
-.survival-art figcaption{z-index:1;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:space-between;padding:19px 22px;border-top:1px solid #ff7817;background:#17181ce8;color:#fff}
+.survival-art figcaption{position:absolute;z-index:2;right:0;bottom:0;left:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:space-between;padding:19px 22px;border-top:1px solid #ff7817;background:#17181ce8;color:#fff}
 .survival-art figcaption strong{font:400 18px var(--display);text-transform:uppercase}
 .survival-art figcaption span{color:#ffae72;font:700 9px var(--mono)}
 .promo-art{isolation:isolate;background:linear-gradient(155deg,#333238,#1b1c20 60%,#3f2519)}
