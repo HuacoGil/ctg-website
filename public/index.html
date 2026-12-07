@@ -22,7 +22,7 @@
     <a class="brand" href="#inicio" aria-label="CTG inicio"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a>
     <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
     <nav class="main-nav" aria-label="Navegación principal">
-      <a href="#noticias">Noticias</a><a href="#modalidades">Modalidades</a><a href="/wiki.html">Wiki</a><a href="/foro.html">Foro</a><a href="#comunidad">Comunidad</a><a href="#tienda">Tienda</a>
+      <a href="#noticias">Noticias</a><a href="#modalidades">Modalidades</a><a href="/survival.html">Survival</a><a href="/foro.html">Foro</a><a href="#comunidad">Comunidad</a><a href="/rangos.html">Rangos</a>
     </nav>
     <div class="header-actions"><div class="account-menu" id="account-menu"><button class="account-cta" id="open-account" type="button">Mi cuenta <span>♙</span></button><div class="account-dropdown" id="account-dropdown" hidden><button type="button" id="open-profile">Perfil</button><button type="button" id="menu-logout">Cerrar sesión</button></div></div><a class="header-cta" href="#conectar">Jugar ahora <span>↗</span></a></div>
   </header>
@@ -40,7 +40,7 @@
           <div class="hero-slide-copy">
             <h1>Vive a tu manera,<br><em>vive CTG</em></h1>
             <p class="hero-copy">Survival ya está abierto. Forma tu reino, explora y juega a tu manera.</p>
-            <div class="hero-actions"><a class="button button-gold" href="#modalidades">Explorar modalidades <span>→</span></a><a class="text-link" href="/wiki.html">Wiki de Survival <span>↗</span></a></div>
+            <div class="hero-actions"><a class="button button-gold" href="#modalidades">Explorar modalidades <span>→</span></a><a class="text-link" href="/survival.html#wiki">Wiki de Survival <span>↗</span></a></div>
           </div>
           <figure class="hero-slide-art survival-art">
             <img src="/server-hero.png" alt="El letrero de CTG Network sobre el mundo de Minecraft">
@@ -86,7 +86,7 @@
         <p class="eyebrow dark-eyebrow">PANEL DE ADMINISTRACIÓN</p><h3 id="news-editor-title">Publicar noticia</h3>
         <form id="news-form" class="news-form">
           <label for="news-title">Título</label><input id="news-title" maxlength="100" minlength="5" required>
-          <label for="news-category">Categoría</label><select id="news-category"><option>Aviso</option><option>Eventos</option><option>Modalidades</option><option>Comunidad</option></select>
+          <label for="news-category">Categoría</label><select id="news-category"><option>Aviso</option><option>Eventos</option><option>Modalidades</option><option>Comunidad</option><option>Survival</option></select>
           <label for="news-excerpt">Resumen</label><input id="news-excerpt" maxlength="240" minlength="10" required>
           <label for="news-body">Contenido</label><textarea id="news-body" rows="6" maxlength="5000" minlength="20" required></textarea>
           <label for="news-image-file">Imagen de portada</label>
@@ -102,7 +102,7 @@
     </section>
 
     <section class="world-section" id="modalidades"><div class="world-inner"><div class="world-intro"><div><h2>Elige cómo quieres<br><em>jugar hoy.</em></h2><p>Desliza para recorrer las partidas de CTG Network.</p></div><div class="mode-slider-controls"><button class="carousel-arrow" id="mode-prev" type="button" aria-label="Modalidad anterior">←</button><button class="carousel-arrow" id="mode-next" type="button" aria-label="Siguiente modalidad">→</button></div></div><div class="world-cards" id="mode-track" tabindex="0" aria-label="Modalidades de CTG Network">
-  <a class="world-card mode-active" href="/wiki.html"><span class="world-number">DISPONIBLE</span><h3>Survival</h3><p>Reinos, exploración, economía y aventuras en un mundo persistente.</p><span class="mode-status">Disponible ahora</span></a>
+  <a class="world-card mode-active" href="/survival.html"><span class="world-number">DISPONIBLE</span><h3>Survival</h3><p>Reinos, exploración, economía y aventuras en un mundo persistente.</p><span class="mode-status">Disponible ahora</span></a>
   <a class="world-card mode-soon" href="#modalidades"><span class="world-number">PRÓXIMAMENTE</span><h3>Sky Wars</h3><p>Combates en islas suspendidas.</p><span class="mode-status">En preparación</span></a>
   <a class="world-card mode-soon" href="#modalidades"><span class="world-number">PRÓXIMAMENTE</span><h3>Bed Wars</h3><p>Protege tu base y supera a los equipos rivales.</p><span class="mode-status">En preparación</span></a>
   <a class="world-card mode-soon" href="#modalidades"><span class="world-number">PRÓXIMAMENTE</span><h3>Valocraft</h3><p>Un shooter para competir en combates de alta intensidad.</p><span class="mode-status">En preparación</span></a>
@@ -110,14 +110,16 @@
   <a class="world-card mode-soon" href="#modalidades"><span class="world-number">PRÓXIMAMENTE</span><h3>Hunger Games</h3><p>Sobrevive, busca recursos y lucha hasta el final.</p><span class="mode-status">En preparación</span></a>
 </div></div></div></section>
 
-    <section class="section wiki-section" id="wiki"><div class="wiki-banner"><div class="wiki-seal">✦</div><div class="wiki-copy"><p class="eyebrow dark-eyebrow">WIKI DE SURVIVAL</p><h2>Survival, explicado<br>paso a paso.</h2><p>Primeros pasos, niveles, economía, misiones, jefes, mascotas, razas y clases.</p></div><div class="wiki-links"><a href="/wiki.html#primeros-pasos">Primeros pasos <span>↗</span></a><a href="/wiki.html#reinos">Reinos y guerras <span>↗</span></a><a href="/wiki.html#economia">Economía y mercaderes <span>↗</span></a><a href="/wiki.html#jefes">Dungeons y Preseas <span>↗</span></a><a href="/wiki.html#razas">Razas y clases <span>↗</span></a></div><a class="button button-dark" href="/wiki.html">Abrir la wiki <span>→</span></a></div></section>
+    <section class="section survival-callout"><div class="survival-callout-inner"><p class="eyebrow dark-eyebrow">SUPERVIVENCIA · DISPONIBLE</p><h2>Tu mundo en CTG<br><em>empieza aquí.</em></h2><p>Explora Survival, revisa sus novedades y encuentra una guía para cada sistema.</p><div class="survival-callout-actions"><a class="button button-dark" href="/survival.html">Entrar a Survival <span>→</span></a><a class="text-link" href="/survival.html#wiki">Ver la wiki <span>↗</span></a></div></div></section>
+
+    <section class="section rank-teaser" id="tienda"><div class="section-heading"><div><p class="eyebrow dark-eyebrow">RANGOS DE LA NETWORK</p><h2>Más opciones para jugar</h2></div><a class="text-link" href="/rangos.html">Ver todos los beneficios <span>↗</span></a></div><div class="rank-teaser-grid"><article><b>SOBERANO</b><strong>$1</strong><span>3 hogares · 3 trabajos</span></article><article><b>MONARCA</b><strong>$2</strong><span>4 hogares · 3 trabajos</span></article><article><b>VIP</b><strong>$4</strong><span>5 hogares · 4 trabajos</span></article><article><b>PLUS</b><strong>$6</strong><span>6 hogares · editar objetos</span></article><article><b>ULTRA</b><strong>$7</strong><span>7 hogares · 5 trabajos</span></article></div><a class="button button-gold rank-shop-link" href="https://ctgnetwork.tebex.store" target="_blank" rel="noopener noreferrer">Visitar la tienda <span>↗</span></a></section>
 
     <section class="portal-links-section" aria-label="Enlaces de CTG Network">
       <h2>Conecta con CTG</h2>
       <nav class="portal-links">
         <a class="portal-link" href="https://discord.gg/9mvawQ7q24" target="_blank" rel="noopener noreferrer"><strong>Discord</strong><span>Comunidad y novedades</span><b aria-hidden="true">↗</b></a>
-        <a class="portal-link" href="/wiki.html"><strong>Wiki</strong><span>Guías de Survival</span><b aria-hidden="true">↗</b></a>
-        <a class="portal-link" href="https://discord.gg/9mvawQ7q24" target="_blank" rel="noopener noreferrer"><strong>Reglas</strong><span>Consulta las normas</span><b aria-hidden="true">↗</b></a>
+        <a class="portal-link" href="/survival.html"><strong>Survival</strong><span>Noticias y wiki</span><b aria-hidden="true">↗</b></a>
+        <a class="portal-link" href="/reglas.html"><strong>Reglas</strong><span>Consulta las normas</span><b aria-hidden="true">↗</b></a>
         <a class="portal-link" href="https://ctgnetwork.tebex.store" target="_blank" rel="noopener noreferrer"><strong>Tienda</strong><span>Rangos y productos</span><b aria-hidden="true">↗</b></a>
         <a class="portal-link" href="/foro.html"><strong>Foro</strong><span>Ideas y conversación</span><b aria-hidden="true">↗</b></a>
       </nav>
@@ -147,7 +149,7 @@
     <div class="account-switch" id="account-switch">¿Ya tienes una cuenta? <button id="switch-login" type="button">Iniciar sesión</button></div>
   </dialog>
 
-  <footer class="site-footer"><a class="brand footer-brand" href="#inicio"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a><p>CTG Network · Minecraft</p><div class="footer-links"><a href="/wiki.html">Wiki</a><a href="#comunidad">Comunidad</a><a href="#tienda">Tienda</a><a href="#conectar">Conexión</a></div><small class="copyright">© CTG NETWORK</small></footer>
+  <footer class="site-footer"><a class="brand footer-brand" href="#inicio"><img class="server-logo" src="assets/ctg_server_logo.png" alt="Logotipo CTG Network"><span class="brand-copy"><b>CTG</b><small>MINECRAFT NETWORK</small></span></a><p>CTG Network · Minecraft</p><div class="footer-links"><a href="/survival.html">Survival</a><a href="/reglas.html">Reglas</a><a href="/rangos.html">Rangos</a><a href="#conectar">Conexión</a></div><small class="copyright">© CTG NETWORK</small></footer>
   <script src="script.js?v=ctg-fullscreen-2"></script>
 </body>
 </html>
