@@ -522,3 +522,79 @@ newsForm?.addEventListener('submit', async (event) => {
 
 loadNews();
 prepareNewsEditor();
+
+
+// Portada: carrusel principal y navegación de modalidades.
+(() => {
+  const root = document.getElementById("hero-carousel");
+  if (root) {
+    const slides = [...root.querySelectorAll(".hero-slide")];
+    const dots = [...document.querySelectorAll(".carousel-dots button")];
+    const current = document.getElementById("hero-current");
+    const prev = document.getElementById("hero-prev");
+    const next = document.getElementById("hero-next");
+    let index = 0;
+    let timer;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const show = (nextIndex) => {
+      index = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.inert = !active;
+      });
+      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+      if (current) current.textContent = String(index + 1).padStart(2, "0");
+    };
+    const stop = () => window.clearInterval(timer);
+    const start = () => {
+      stop();
+      if (!reduced) timer = window.setInterval(() => show(index + 1), 6500);
+    };
+    prev?.addEventListener("click", () => { show(index - 1); start(); });
+    next?.addEventListener("click", () => { show(index + 1); start(); });
+    dots.forEach((dot, i) => dot.addEventListener("click", () => { show(i); start(); }));
+    root.addEventListener("mouseenter", stop);
+    root.addEventListener("mouseleave", start);
+    root.addEventListener("focusin", stop);
+    root.addEventListener("focusout", start);
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+    show(0);
+    start();
+  }
+
+  const track = document.getElementById("mode-track");
+  if (track) {
+    const shift = (direction) => {
+      const card = track.querySelector(".world-card");
+      track.scrollBy({ left: direction * (card ? card.getBoundingClientRect().width + 16 : 300), behavior: "smooth" });
+    };
+    document.getElementById("mode-prev")?.addEventListener("click", () => shift(-1));
+    document.getElementById("mode-next")?.addEventListener("click", () => shift(1));
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") { event.preventDefault(); shift(1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); shift(-1); }
+    });
+  }
+
+  const copyButton = document.getElementById("copy-server-ip");
+  const feedback = document.getElementById("copy-feedback");
+  copyButton?.addEventListener("click", async () => {
+    const address = "ctgnetwork.gms.zentexnode.com:25576";
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = address;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.append(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    if (feedback) feedback.textContent = "¡Copiada!";
+    window.setTimeout(() => { if (feedback) feedback.textContent = ""; }, 1800);
+  });
+})();
