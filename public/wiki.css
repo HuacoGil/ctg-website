@@ -86,3 +86,42 @@
 .race-group>p{margin:0 0 12px;font-size:12px}
 .race-group .class-card{margin-top:8px}
 @media(max-width:520px){.rank-table{grid-template-columns:42px 60px minmax(210px,1fr);font-size:10px}.rank-table span,.rank-table b{padding:8px 7px}.race-group{padding:12px}}
+
+/* Historia y relatos de Survival */
+.wiki-lore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 17px 0;
+}
+.wiki-lore-grid article {
+  padding: 14px 16px;
+  border: 1px solid #e0e1e5;
+  border-left: 3px solid #f36b19;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #fff, #f5f6f8);
+}
+.wiki-lore-grid article b {
+  color: #a8440b;
+  font-size: 12px;
+}
+.wiki-lore-grid article p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.wiki-cards .boss-lore {
+  margin-top: 5px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e1dc;
+  color: #8d481e;
+  font-style: italic;
+}
+.wiki-cards .boss-lore b { color: #743509; font-style: normal; }
+.lore-more { border-color: #e7d1bf; background: #fffaf5; }
+.lore-more summary { color: #9d3e08; }
+.lore-more[open] summary { border-bottom: 1px solid #ead8c8; }
+@media (max-width: 520px) {
+  .wiki-lore-grid { grid-template-columns: 1fr; }
+}
+
